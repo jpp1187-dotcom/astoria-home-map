@@ -108,6 +108,28 @@ for s in S:
         ll=("Seller: "+own),hasPark=park!="Not listed",note=note,url=url,pick=False,p=xy(*g)))
 ST=[("Astoria–Ditmars Blvd","NW",40.775036,-73.912034),("Astoria Blvd","NW",40.770258,-73.917843),("30 Av","NW",40.766779,-73.921479),("Broadway","NW",40.76182,-73.925508),("36 Av","NW",40.756804,-73.929575),("39 Av–Dutch Kills","NW",40.752882,-73.932755),("Queensboro Plaza","NW7",40.750582,-73.940202),
 ("Steinway St","MR",40.756879,-73.92074),("46 St","MR",40.756312,-73.913333),("Northern Blvd","MR",40.752885,-73.906006),("36 St","MR",40.752039,-73.928781),("Queens Plaza","EMR",40.748973,-73.937243)]
-st=[dict(n=n,l=l,p=xy(a,b)) for n,l,a,b in ST]
-json.dump(dict(items=items,st=st),open(os.path.join(HERE,'data.json'),'w'),separators=(',',':'))
+LBL={"NW":"N W","NW7":"N W 7","MR":"M R","EMR":"E M R"}
+st=[dict(n=n,l=l,lbl=LBL[l],ar="astoria",p=xy(a,b)) for n,l,a,b in ST]
+for it in items: it["ar"]="astoria"
+# extra areas
+import areas
+G2={}
+for line in open(os.path.join(HERE,'geo2.txt')):
+    k,la,lo=line.strip().split('|'); G2[k]=(float(la),float(lo))
+for r in areas.A:
+    ar,gk,fit,addr,b,ba,gym,ll,rent,free,lease,stop,mi,park,sf,note,url,mv,pc=r
+    ne=rent*(lease-free)/lease if free and lease else rent
+    items.append(dict(k="rent",ar=ar,fit=fit,a=addr,b=b,ba=ba,gym=gym,ll=ll,price=rent,ne=round(ne),mo=round(ne+(pc or 0)),parkTBD=pc is None and park not in("Street","Not listed"),hasPark=park not in ("Street","Not listed"),
+        free=free,lease=lease,stop=stop,mi=mi,park=park,sf=sf,note=note,url=url,mv=mv,pick=False,p=xy(*G2[gk])))
+st+=[dict(n=n,l=l,lbl=lb,ar=ar,p=xy(a,b)) for n,l,lb,a,b,ar in areas.ST2]
+S_=dict((n,(a,b)) for n,l,a,b in ST); S_.update((n,(a,b)) for n,l,lb,a,b,ar in areas.ST2)
+CSQ_EM=(40.747846,-73.946)
+LINES=[("#FCCC0A",["Astoria–Ditmars Blvd","Astoria Blvd","30 Av","Broadway","36 Av","39 Av–Dutch Kills","Queensboro Plaza"]),
+("#FF6319",["Northern Blvd","46 St","Steinway St","36 St","Queens Plaza"]),
+("#B933AD",["5 Av","Grand Central","Vernon Blvd–Jackson Av","Hunters Point Av","Court Sq","Queensboro Plaza"]),
+("#0039A6",["5 Av/53 St","Lexington Av/53 St",CSQ_EM,"Queens Plaza"]),
+("#FCCC0A",["5 Av/59 St","Lexington Av/59 St","Queensboro Plaza"]),
+("#6CBE45",["Nassau Av","Greenpoint Av","21 St","Court Sq"])]
+lines=[dict(c=c,p=[xy(*(S_[x] if isinstance(x,str) else x)) for x in seq]) for c,seq in LINES]
+json.dump(dict(items=items,st=st,lines=lines),open(os.path.join(HERE,'data.json'),'w'),separators=(',',':'))
 print(len(items), len(json.dumps(items)))

@@ -75,12 +75,17 @@ aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-h
 .fsum{font-size:13px;color:var(--muted)}
 .bar:not(.closed) .fsum{display:none}
 @media(max-width:860px){.legend{font-size:11px;padding:6px 9px;gap:1px;max-width:200px}header{padding-top:12px}.sub{font-size:13px}.fpanel{display:flex;flex-wrap:wrap;gap:10px 12px;width:100%}.bar.closed .fpanel{display:none}}
+.tabs{display:flex;gap:4px;padding:0 max(2vw,14px);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{font:inherit;font-weight:600;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.anote{font-size:13px;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);display:none}
 footer{padding:8px max(2vw,14px);font-size:12px;color:var(--muted)}
 svg text{font-family:Archivo,sans-serif}
 @media(max-width:860px){main{grid-template-columns:1fr;height:auto}.mapwrap{height:62vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--line)}.list{max-height:none;overflow:visible}.detail{max-height:none}}
 @media(prefers-reduced-motion:no-preference){svg#map .pin{transition:r .15s}}
 </style></head><body>
-<header><h1>Astoria home map</h1><span class="sub">Every listing in the tracker, with five-minute walk rings around the N/W and M/R stops. Last updated __UPDATED__.</span></header>
+<header><h1 id="title">Astoria home map</h1><span class="sub">Every listing in the tracker, with five-minute walk rings around the subway stops. Last updated __UPDATED__.</span></header>
+<nav class="tabs" role="tablist" aria-label="Area"><button role="tab" data-ar="astoria">Astoria</button><button role="tab" data-ar="mid">Midtown East</button><button role="tab" data-ar="gp">Greenpoint</button></nav>
 <div class="bar">
  <div class="seg" role="group" aria-label="Rent or buy"><button id="mRent" aria-pressed="true">Rent</button><button id="mBuy" aria-pressed="false">Buy</button></div>
  <button class="chip ftog" id="ftog" aria-expanded="true" aria-controls="fpanel"><span id="flbl">Filters</span><svg class="car" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -104,6 +109,7 @@ svg text{font-family:Archivo,sans-serif}
  <aside>
   <details class="home" id="home"><summary><span class="sq"></span><span class="addr">Staying in Bloomfield, NJ <span style="font-weight:500;color:var(--muted)">(where we are now)</span></span><span class="amt">$2,590<small>/mo</small></span><span class="hint">Small 2 bed · $31,080/yr · tap for details</span></summary>
 <dl class="kv"><dt>Rent</dt><dd>$2,500/mo</dd><dt>Parking</dt><dd>$90/mo</dd><dt>Housing total</dt><dd>$2,590/mo · $31,080/yr</dd><dt>Commute</dt><dd>About $306/mo for the 3-day/week NYC commute (NJ Transit $17.50 round trip + two $3 subway rides). With it: about $2,896/mo. Moving to Astoria saves this cost and about 17 hours a month.</dd><dt>Has</dt><dd>In-unit washer/dryer, parking, free gym</dd><dt>Missing</dt><dd>Dishwasher</dd><dt>How to read</dt><dd>Every listing shows its monthly difference from $2,590 (rent + parking only).</dd></dl></details>
+  <div class="anote" id="anote"></div>
   <div class="count"><span id="count"></span><span id="sortnote">Cheapest first</span></div>
   <div class="detail" id="detail" aria-live="polite"></div>
   <div class="list" id="list"></div>
@@ -118,48 +124,51 @@ const D=JSON.parse(document.getElementById('data').textContent);
 const L=JSON.parse(document.getElementById('layers').textContent);
 const BASE=2590, RING=100.6;
 const FIT={"Meets all":"var(--ok)","Confirm detail":"var(--chk)","Borderline walk":"var(--bord)","Too far":"var(--far)"};
-const S={mode:'rent',beds:'any',fits:new Set(["Meets all","Confirm detail","Borderline walk"]),gym:'any',small:false,park:false,pick:false,ring:true,max:12000,sel:null};
-try{const s=JSON.parse(localStorage.getItem('astoriaMap2')||'null');if(s){Object.assign(S,s,{fits:new Set(s.fits||[]),sel:null})}}catch(e){}
-const save=()=>{try{localStorage.setItem('astoriaMap2',JSON.stringify({...S,fits:[...S.fits],sel:null}))}catch(e){}};
+const S={ar:'astoria',mode:'rent',beds:'any',fits:new Set(["Meets all","Confirm detail","Borderline walk"]),gym:'any',small:false,park:false,pick:false,ring:true,max:12000,sel:null};
+try{const s=JSON.parse(localStorage.getItem('astoriaMap3')||'null');if(s){Object.assign(S,s,{fits:new Set(s.fits||[]),sel:null})}}catch(e){}
+const save=()=>{try{localStorage.setItem('astoriaMap3',JSON.stringify({...S,fits:[...S.fits],sel:null}))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const pts=s=>s.split(' ').map(p=>p.split(',').map(Number));
 const path=a=>'M'+a.map(p=>p.join(',')).join('L');
 const svg=$('map'),NS='http://www.w3.org/2000/svg';
-const V0={x:-520,y:-480,w:1000,h:960};let V={...V0};
+const VIEWS={astoria:{x:-520,y:-480,w:1000,h:960},mid:{x:-1360,y:-60,w:760,h:860},gp:{x:-900,y:440,w:700,h:880}};
+const AREA={astoria:{t:'Astoria home map',n:''},mid:{t:'Midtown East home map',n:'Rings are around stops with a direct train to Queensboro Plaza or Queens Plaza: the 7 at Grand Central and 5 Av, the E/M at 53 St, and the N/R/W at 59 St. Listings near only the 6 need a transfer. Rentals only.'},gp:{t:'Greenpoint home map',n:'The G goes to Court Sq, not Queens Plaza: ride it to Court Sq, then take the 7/E/M one stop or walk about 10 minutes. The 7 at Vernon Blvd–Jackson Av runs direct, but it is across the Pulaski Bridge. Rentals only.'}};
+let V0=VIEWS.astoria;let V={...V0};
 const setV=()=>svg.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);
 // static layers
 const coast=L.coast.split('|').map(pts);
 const parks=L.parks.split('|').map(s=>{const [n,p]=s.split('~');return {n,p:pts(p)}});
 const roads=L.roads.split('|').map(s=>{const [n,p]=s.split('~');return {n,p:pts(p)}});
+const roads2=(L.roads2||'').split('|').filter(Boolean).flatMap(s=>{const [h,ps]=s.split('~');const [n,m]=h.split('^');return ps.split(';').map(q=>({n,maj:m==='1',p:pts(q)}))});
 const big=new Set(['31st Street','Broadway','Steinway Street','Ditmars Boulevard','21st Street','30th Avenue','36th Avenue','Northern Boulevard','Vernon Boulevard','Astoria Boulevard South','Crescent Street','34th Avenue']);
-const st=D.st, by=l=>st.filter(s=>s.l.includes(l)||(l==='NW'&&s.l==='NW7'));
-const nw=['Astoria–Ditmars Blvd','Astoria Blvd','30 Av','Broadway','36 Av','39 Av–Dutch Kills','Queensboro Plaza'].map(n=>st.find(s=>s.n===n).p);
-const mr=['Northern Blvd','46 St','Steinway St','36 St','Queens Plaza'].map(n=>st.find(s=>s.n===n).p);
+const st=D.st;
+roads2.forEach(r=>{if(r.maj)big.add(r.n)});roads.push(...roads2);
 function labelOn(p){let best=0,bi=0;for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d>best){best=d;bi=i}}const a=p[bi-1],b=p[bi];let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,ang,len:best}}
 let base=`<rect x="-2000" y="-2000" width="4000" height="4000" fill="var(--land)"/>`;
+{const mS=coast.find(c=>c[0][0]===-1077&&c[0][1]===916),qS=coast.find(c=>c[0][0]===-599&&c[0][1]===272&&c.length>60);if(mS&&qS){base+=`<path d="${path(mS.concat(qS.slice().reverse()))}Z" fill="var(--water)"/>`}}
 base+=`<g fill="none" stroke="var(--water)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${coast.map(c=>`<path d="${path(c)}"/>`).join('')}</g>`;
 base+=`<g fill="var(--park)">${parks.map(p=>`<path d="${path(p.p)}Z"><title>${esc(p.n)}</title></path>`).join('')}</g>`;
 base+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${roads.map(r=>`<path d="${path(r.p)}" stroke="var(--roadc)" stroke-width="${big.has(r.n)?9:6}"/>`).join('')}${roads.map(r=>`<path d="${path(r.p)}" stroke="var(--road)" stroke-width="${big.has(r.n)?6:3.5}"/>`).join('')}</g>`;
-const rl=[];const seen=new Set();for(const r of roads){if(!big.has(r.n)||seen.has(r.n))continue;const m=labelOn(r.p);if(m.len<80)continue;seen.add(r.n);rl.push(`<text x="${m.x}" y="${m.y}" transform="rotate(${m.ang} ${m.x} ${m.y})" dy="-6" text-anchor="middle" font-size="11" fill="var(--muted)" paint-order="stroke" stroke="var(--land)" stroke-width="3">${esc(r.n.replace('Boulevard','Blvd').replace('Avenue','Ave').replace('Street','St'))}</text>`)}
-base+=`<g id="rings">${st.filter(s=>s.l!=='EMR'||true).map(s=>`<circle cx="${s.p[0]}" cy="${s.p[1]}" r="${RING}" fill="var(--ring)" stroke="var(--ringe)" stroke-width="1.2" stroke-dasharray="4 4"/>`).join('')}</g>`;
-base+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${path(nw)}" stroke="#0b0b0b" stroke-width="9"/><path d="${path(nw)}" stroke="#FCCC0A" stroke-width="6"/><path d="${path(mr)}" stroke="#0b0b0b" stroke-width="9"/><path d="${path(mr)}" stroke="#FF6319" stroke-width="6"/></g>`;
+const rl=[];const seen=new Set();for(const r of roads){if(!big.has(r.n))continue;const m=labelOn(r.p);const sk=r.n+'|'+Math.round(m.x/600)+','+Math.round(m.y/600);if(seen.has(sk)||m.len<80)continue;seen.add(sk);rl.push(`<text x="${m.x}" y="${m.y}" transform="rotate(${m.ang} ${m.x} ${m.y})" dy="-6" text-anchor="middle" font-size="11" fill="var(--muted)" paint-order="stroke" stroke="var(--land)" stroke-width="3">${esc(r.n.replace('Boulevard','Blvd').replace('Avenue','Ave').replace('Street','St'))}</text>`)}
+base+=`<g id="rings">${st.map(s=>`<circle cx="${s.p[0]}" cy="${s.p[1]}" r="${RING}" fill="var(--ring)" stroke="var(--ringe)" stroke-width="1.2" stroke-dasharray="4 4"/>`).join('')}</g>`;
+base+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${D.lines.map(l=>`<path d="${path(l.p)}" stroke="#0b0b0b" stroke-width="9"/>`).join('')}${D.lines.map(l=>`<path d="${path(l.p)}" stroke="${l.c}" stroke-width="6"/>`).join('')}</g>`;
 base+=`<g>${rl.join('')}</g>`;
-base+=`<g>${st.map(s=>`<circle cx="${s.p[0]}" cy="${s.p[1]}" r="6.5" fill="#fff" stroke="#0b0b0b" stroke-width="2.5"/><text x="${s.p[0]+10}" y="${s.p[1]+4}" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="3.5">${esc(s.n)} <tspan font-weight="500" fill="var(--muted)">${s.l==='NW'?'N W':s.l==='NW7'?'N W 7':s.l==='MR'?'M R':'E M R'}</tspan></text>`).join('')}</g>`;
-base+=`<text x="-520" y="-120" font-size="15" font-style="italic" fill="light-dark(#3d6f8f,#7fb3d6)" transform="rotate(-58 -520 -120)">East River</text>`;
+base+=`<g>${st.map(s=>`<circle cx="${s.p[0]}" cy="${s.p[1]}" r="6.5" fill="#fff" stroke="#0b0b0b" stroke-width="2.5"/><text x="${s.p[0]+10}" y="${s.p[1]+4}" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="3.5">${esc(s.n)} <tspan font-weight="500" fill="var(--muted)">${esc(s.lbl)}</tspan></text>`).join('')}</g>`;
+base+=`<text x="-520" y="-120" font-size="15" font-style="italic" fill="light-dark(#3d6f8f,#7fb3d6)" transform="rotate(-58 -520 -120)">East River</text><text x="-960" y="700" font-size="15" font-style="italic" fill="light-dark(#3d6f8f,#7fb3d6)" transform="rotate(-70 -960 700)">East River</text>`;
 const gBase=document.createElementNS(NS,'g');gBase.innerHTML=base;svg.appendChild(gBase);
 const gPins=document.createElementNS(NS,'g');svg.appendChild(gPins);
 // controls
 $('beds').insertAdjacentHTML('beforeend',[['any','Any'],['0','Studio'],['1','1'],['2','2'],['3','3+']].map(([v,t])=>`<button class="chip" data-b="${v}" aria-pressed="false">${t}</button>`).join(''));
 $('fits').insertAdjacentHTML('beforeend',Object.keys(FIT).map(f=>`<button class="chip" data-f="${esc(f)}" aria-pressed="false"><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</button>`).join(''));
-$('legend').innerHTML=Object.keys(FIT).map(f=>`<div><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</div>`).join('')+`<div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #c79100"></span>★ In this week's email</div><div><span class="dot" style="background:var(--muted)"></span>No gym <span class="dot" style="background:var(--muted);border-radius:2px;margin-left:8px"></span>Building has a gym</div><div><span style="width:22px;height:5px;background:#FCCC0A;border:1px solid #000;display:inline-block"></span>N/W <span style="width:22px;height:5px;background:#FF6319;border:1px solid #000;display:inline-block;margin-left:6px"></span>M/R</div>`;
+$('legend').innerHTML=Object.keys(FIT).map(f=>`<div><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</div>`).join('')+`<div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #c79100"></span>★ In this week's email</div><div><span class="dot" style="background:var(--muted)"></span>No gym <span class="dot" style="background:var(--muted);border-radius:2px;margin-left:8px"></span>Building has a gym</div><div><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#FCCC0A;border:1px solid #000;display:inline-block"></span>N/R/W</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#FF6319;border:1px solid #000;display:inline-block"></span>M/R</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#B933AD;border:1px solid #000;display:inline-block"></span>7</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#0039A6;border:1px solid #000;display:inline-block"></span>E/M</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#6CBE45;border:1px solid #000;display:inline-block"></span>G</span></div>`;
 const isSmall=it=>/^Small landlord/.test(it.ll||'');
 function bedsOk(it){if(S.beds==='any')return true;const b=it.b??-1;return S.beds==='3'?b>=3:b===+S.beds}
-function shown(){return D.items.filter(it=>it.k===S.mode&&S.fits.has(it.fit)&&bedsOk(it)&&(S.gym==='any'||(S.gym==='yes'?it.gym==='Yes':it.gym!=='Yes'))&&(!S.small||isSmall(it))&&(!S.park||it.hasPark)&&(!S.pick||it.pick)&&it.mo<=S.max).sort((a,b)=>a.mo-b.mo)}
-const DEF={mode:'rent',beds:'any',fits:["Meets all","Confirm detail","Borderline walk"],gym:'any',small:false,park:false,pick:false,ring:true,max:12000};
+function shown(){return D.items.filter(it=>(it.ar||'astoria')===S.ar&&it.k===S.mode&&S.fits.has(it.fit)&&bedsOk(it)&&(S.gym==='any'||(S.gym==='yes'?it.gym==='Yes':it.gym!=='Yes'))&&(!S.small||isSmall(it))&&(!S.park||it.hasPark)&&(!S.pick||it.pick)&&it.mo<=S.max).sort((a,b)=>a.mo-b.mo)}
+const DEF={ar:'astoria',mode:'rent',beds:'any',fits:["Meets all","Confirm detail","Borderline walk"],gym:'any',small:false,park:false,pick:false,ring:true,max:12000};
 function activeF(){const a=[];if(S.beds!=='any')a.push('Beds: '+(S.beds==='0'?'Studio':S.beds==='3'?'3+':S.beds));if(!S.fits.size)a.push('no fit types selected');else if(S.fits.size<4)a.push('Fit: '+[...S.fits].join(' / '));if(S.gym!=='any')a.push(S.gym==='yes'?'Has gym':'No gym');if(S.small)a.push('Small landlord');if(S.park)a.push('Parking offered');if(S.pick)a.push('Email picks');if(S.max<12000)a.push('Max '+money(S.max)+'/mo');return a}
-function resetF(){Object.assign(S,DEF,{mode:S.mode,fits:new Set(DEF.fits),sel:null});render()}
+function resetF(){Object.assign(S,DEF,{ar:S.ar,mode:S.mode,fits:new Set(DEF.fits),sel:null});render()}
 function delta(it){const d=it.mo-BASE;return (d>=0?'+':'−')+money(Math.abs(d))}
 function bedTxt(it){return (it.b===0?'Studio':it.b+' bed')+(it.ba?' · '+it.ba+' bath':'')}
 function render(){
@@ -168,7 +177,11 @@ function render(){
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',S.fits.has(b.dataset.f)));
  [['tSmall','small'],['tPark','park'],['tPick','pick'],['tRing','ring']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',S[k]));
  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.gym));
- $('tPick').style.display=S.mode==='rent'?'':'none';
+ $('tPick').style.display=S.mode==='rent'&&S.ar==='astoria'?'':'none';
+ document.querySelectorAll('[data-ar]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ar===S.ar));
+ $('title').textContent=AREA[S.ar].t;document.title=AREA[S.ar].t;
+ $('anote').textContent=AREA[S.ar].n;$('anote').style.display=AREA[S.ar].n?'block':'none';
+ $('mBuy').disabled=S.ar!=='astoria';$('mBuy').title=S.ar!=='astoria'?'Homes for sale are only scanned in Astoria so far':'';$('mBuy').style.opacity=S.ar!=='astoria'?.4:1;
  $('max').value=S.max;$('maxv').textContent=S.max>=12000?'Any':money(S.max);
  $('rings').style.display=S.ring?'':'none';
  const list=shown();
@@ -192,6 +205,7 @@ function renderDetail(){const it=S.sel,el=$('detail');if(!it||!shown().includes(
 }
 function select(i,center){S.sel=D.items[i];render();if(center){const p=S.sel.p;V.x=p[0]-V.w/2;V.y=p[1]-V.h/2;setV()}
  const c=document.querySelector(`.card[data-i="${i}"]`);if(c&&!center)c.scrollIntoView({block:'nearest'})}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;S.ar=b.dataset.ar;S.sel=null;if(S.ar!=='astoria'){S.mode='rent';S.pick=false}V0=VIEWS[S.ar];V={...V0};setV();render()};
 $('mRent').onclick=()=>{S.mode='rent';S.sel=null;render()};$('mBuy').onclick=()=>{S.mode='buy';S.sel=null;S.pick=false;render()};
 $('beds').onclick=e=>{const b=e.target.closest('[data-b]');if(b){S.beds=b.dataset.b;render()}};
 $('fits').onclick=e=>{const b=e.target.closest('[data-f]');if(b){const f=b.dataset.f;S.fits.has(f)?S.fits.delete(f):S.fits.add(f);render()}};
@@ -222,6 +236,7 @@ let fOpen=null;try{fOpen=JSON.parse(localStorage.getItem('astoriaFilt')||'null')
 if(fOpen===null)fOpen=window.innerWidth>860;
 function setF(){document.querySelector('.bar').classList.toggle('closed',!fOpen);$('ftog').setAttribute('aria-expanded',fOpen);try{localStorage.setItem('astoriaFilt',JSON.stringify(fOpen))}catch(e){}}
 $('ftog').onclick=()=>{fOpen=!fOpen;setF()};setF();
+V0=VIEWS[S.ar]||VIEWS.astoria;V={...V0};
 setV();render();
 }
 </script>
