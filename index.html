@@ -80,6 +80,17 @@ aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-h
 .tabs button{flex:0 0 auto;scroll-snap-align:start;font:inherit;font-weight:600;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .anote{font-size:13px;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);display:none}
+main.nomap{grid-template-columns:1fr}
+main.nomap .mapwrap{display:none}
+main.nomap aside{border-left:0}
+main.nomap .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-content:start}
+main.nomap .detail{max-height:45%}
+@media(min-width:861px){main.nomap .detail .kv{grid-template-columns:110px minmax(0,1fr) 110px minmax(0,1fr);max-width:1100px}}
+@media(max-width:860px){
+ .detail{position:sticky;top:0;z-index:6;background:var(--panel);max-height:58vh;overflow:auto;box-shadow:0 8px 18px rgba(0,0,0,.18);border-bottom:1px solid var(--line)}
+ main.nomap .list{grid-template-columns:1fr}
+ main.nomap .detail{max-height:58vh}
+}
 footer{padding:8px max(2vw,14px);font-size:12px;color:var(--muted)}
 svg text{font-family:Archivo,sans-serif}
 @media(max-width:860px){main{grid-template-columns:1fr;height:auto}.mapwrap{height:62vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--line)}.list{max-height:none;overflow:visible}.detail{max-height:none}}
@@ -89,6 +100,7 @@ svg text{font-family:Archivo,sans-serif}
 <nav class="tabs" role="tablist" aria-label="Area"><button role="tab" data-ar="astoria">Astoria</button><button role="tab" data-ar="mid">Midtown East</button><button role="tab" data-ar="gp">Greenpoint</button><button role="tab" data-ar="ues">Upper East Side</button><button role="tab" data-ar="sun">Sunnyside</button><button role="tab" data-ar="jh">Jackson Heights</button></nav>
 <div class="bar">
  <div class="seg" role="group" aria-label="Rent or buy"><button id="mRent" aria-pressed="true">Rent</button><button id="mBuy" aria-pressed="false">Buy</button></div>
+ <button class="chip" id="tMap" aria-pressed="false" aria-controls="wrap"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5z M5.5 2v10.5 M10.5 3.5V14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="tMapL">Hide map</span></button>
  <button class="chip ftog" id="ftog" aria-expanded="true" aria-controls="fpanel"><span id="flbl">Filters</span><svg class="car" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <span class="fsum" id="fsum"></span>
  <div class="fpanel" id="fpanel">
@@ -99,7 +111,7 @@ svg text{font-family:Archivo,sans-serif}
  <label class="grp"><span class="lbl">Max monthly</span><input type="range" id="max" min="2500" max="12000" step="100" value="12000"><b id="maxv" style="font-size:14px;min-width:64px">Any</b></label>
  </div>
 </div>
-<main>
+<main id="main">
  <div class="mapwrap" id="wrap">
   <svg id="map" role="img" aria-label="Map of Astoria with listings"></svg>
   <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view" style="font-size:14px">⟲</button></div>
@@ -207,7 +219,7 @@ function renderDetail(){const it=S.sel,el=$('detail');if(!it||!shown().includes(
  el.innerHTML=`<button class="x" id="close" aria-label="Close">×</button><div style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700"><span class="dot" style="background:${FIT[it.fit]}"></span>${esc(it.fit)}${it.pick?' · ★ in this week\'s email':''}</div><h2>${esc(it.a)}</h2><div style="color:var(--muted)">${esc(bedTxt(it))}</div><div class="big">${money(it.mo)}<span style="font-size:14px;font-weight:500;color:var(--muted)">${it.k==='rent'?'/mo':' est./mo'}</span></div><dl class="kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a class="go" href="${esc(it.url)}" target="_blank" rel="noopener">View listing and photos →</a>`;
  $('close').onclick=()=>{S.sel=null;render()};
 }
-function select(i,center){S.sel=D.items[i];render();if(center){const p=S.sel.p;V.x=p[0]-V.w/2;V.y=p[1]-V.h/2;setV()}
+function select(i,center){S.sel=D.items[i];render();if(center&&(window.innerWidth<=860)){const d=$('detail');requestAnimationFrame(()=>{const r=d.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.4)window.scrollBy({top:r.top,behavior:'smooth'})})}if(center){const p=S.sel.p;V.x=p[0]-V.w/2;V.y=p[1]-V.h/2;setV()}
  const c=document.querySelector(`.card[data-i="${i}"]`);if(c&&!center)c.scrollIntoView({block:'nearest'})}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;S.ar=b.dataset.ar;S.sel=null;if(S.ar!=='astoria'){S.mode='rent';S.pick=false}V0=VIEWS[S.ar];V={...V0};setV();render()};
 $('mRent').onclick=()=>{S.mode='rent';S.sel=null;render()};$('mBuy').onclick=()=>{S.mode='buy';S.sel=null;S.pick=false;render()};
@@ -241,6 +253,9 @@ if(fOpen===null)fOpen=window.innerWidth>860;
 function setF(){document.querySelector('.bar').classList.toggle('closed',!fOpen);$('ftog').setAttribute('aria-expanded',fOpen);try{localStorage.setItem('astoriaFilt',JSON.stringify(fOpen))}catch(e){}}
 $('ftog').onclick=()=>{fOpen=!fOpen;setF()};setF();
 V0=VIEWS[S.ar]||VIEWS.astoria;V={...V0};
+let mapOn=true;try{const m=JSON.parse(localStorage.getItem('astoriaMapOn')||'null');if(m!==null)mapOn=m}catch(e){}
+function setMap(){$('main').classList.toggle('nomap',!mapOn);$('tMap').setAttribute('aria-pressed',!mapOn);$('tMapL').textContent=mapOn?'Hide map':'Show map';try{localStorage.setItem('astoriaMapOn',JSON.stringify(mapOn))}catch(e){}}
+$('tMap').onclick=()=>{mapOn=!mapOn;setMap();if(mapOn){setV()}};setMap();
 setV();render();
 }
 </script>
