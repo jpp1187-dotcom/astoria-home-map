@@ -52,9 +52,37 @@ A=[
 ("gp","85 Commercial Street","Borderline walk","85 Commercial St #17L",0,1,"Yes","Corporate (240 units)",3550,0.5,15,"Vernon Blvd–Jackson Av (7)",0.37,"Garage/valet (price not listed)",None,"The 7 is across the Pulaski Bridge, so the real walk is longer",SE+"85-commercial-street-brooklyn/17l","",None),
 ("gp","85 Commercial Street","Borderline walk","85 Commercial St #3601",2,2,"Yes","Corporate (240 units)",7150,2,15,"Vernon Blvd–Jackson Av (7)",0.37,"Garage/valet (price not listed)",None,"The 7 is across the Pulaski Bridge, so the real walk is longer",SE+"85-commercial-street-brooklyn/3601","",None),
 ]
+# ---- Upper East Side (only the N/R/W at Lexington Av/59 St runs direct; 4/5/6 and Q riders transfer) ----
+UEST="4/5/6: ride to 59 St and switch to the N/W. Q: ride to 57 St-7 Av and switch to the N/W"
+A+=[
+("ues","403 East 77th Street","Borderline walk","403 E 77th St #GRDN",1,1,"Not listed","Small landlord (15 units)",3395,0,0,"72 St (Q)",0.32,"Not listed",None,"Private garden and terrace. "+UEST,SE+"403-east-77-street-new_york/grdn","Now",None),
+("ues","437 East 80th Street","Borderline walk","437 E 80th St #5",1,1,"Not listed","Small landlord (31 units)",3395,0,0,"86 St (Q)",0.28,"Not listed",None,"Virtual doorman. "+UEST,SE+"437-east-80-street-new_york/5","Jan 1",None),
+("ues","431 East 87th Street","Meets all","431 E 87th St #3B",1,1,"Not listed","Small landlord (17 units)",3995,0,0,"86 St (Q)",0.21,"Not listed",None,"Elevator, roof deck. "+UEST,SE+"431-east-87-street-new_york/3b","Now",None),
+("ues","128 East 86th Street","Confirm detail","128 E 86th St #4B",2,1,"Not listed","Small landlord (12 units)",4800,0,0,"86 St (4/5/6)",0.05,"Not listed",None,"Fees included; listing shows W/D and building laundry, so confirm W/D is in the unit. "+UEST,SE+"128-east-86-street-new_york/4b","Now",None),
+("ues","230 East 87th Street","Meets all","230 E 87th St #2B",2,1,"Not listed","Small landlord",5000,0,0,"86 St (Q)",0.05,"Not listed",None,"W/D in unit; live-in super. "+UEST,SE+"230-east-87-street-new_york/2b","Dec 1",None),
+("ues","445 East 78th Street","Borderline walk","445 E 78th St #C1",2,1,"Not listed","Small landlord (13 units, Brighton)",5333,0,0,"86 St (Q)",0.36,"Not listed",None,"Terrace. "+UEST,SE+"445-east-78-street-new_york/c1","Now",None),
+("ues","57 East 97th Street","Meets all","57 E 97th St #24",3,2,"Not listed","Small landlord (24 units)",6900,0,0,"96 St (6)",0.15,"Not listed",None,"5-flight walk-up; no dogs. "+UEST,SE+"57-east-97-street-new_york/24","Dec 1",None),
+("ues","1510 Lexington Avenue","Meets all","1510 Lexington Ave #12R",0,1,"Yes","Corporate (298 units)",4000,0,0,"96 St (6)",0.05,"Valet (price not listed)",467,UEST,SE+"1510-lex-carnegie-hill-place/12r","",None),
+("ues","1510 Lexington Avenue","Meets all","1510 Lexington Ave #6G",1,1,"Yes","Corporate (298 units)",5175,0,0,"96 St (6)",0.05,"Valet (price not listed)",669,UEST,SE+"1510-lex-carnegie-hill-place/6g","Dec 1",None),
+("ues","215 East 96th Street","Confirm detail","215 E 96th St #27E",1,1,"Yes","Condo unit (261-unit building)",5295,0,0,"96 St (Q)",0.05,"Garage (price not listed)",656,"Confirm W/D is in the unit; pets OK. "+UEST,SE+"one-carnegie-hill/rental/5153942","Now",None),
+("ues","1760 2nd Avenue","Meets all","1760 2nd Ave #5C",1,1.5,"Yes","Condo unit (140-unit building)",5495,0,0,"96 St (Q)",0.12,"Not listed",None,"Pets OK. "+UEST,SE+"1760-2-avenue-new_york/5c","Now",None),
+("ues","355 East 86th Street","Meets all","355 E 86th St #304",0,1,"Yes","New building (99 units)",5515,1,16,"86 St (Q)",0.05,"Not listed",None,UEST,SE+"355-east-86-street/304","Dec 1",None),
+("ues","355 East 86th Street","Meets all","355 E 86th St #302",1,1,"Yes","New building (99 units)",6125,1,16,"86 St (Q)",0.05,"Not listed",None,UEST,SE+"355-east-86-street/302","Dec 1",None),
+("ues","1655 1st Avenue","Meets all","1655 1st Ave #314",1,1,"Not listed","New building",6500,1,16,"86 St (Q)",0.2,"Not listed",None,"Unit page not checked yet. "+UEST,SE+"1655-1-avenue/314","",None),
+# ---- Sunnyside (7 train, direct to Queensboro Plaza) ----
+("sun","41-34 45th Street","Meets all","41-34 45th St #703 (The 45)",2,2,"Yes","Small building (17 units)",5400,0,0,"46 St-Bliss (7)",0.18,"Private spaces (monthly fee not listed)",None,"Mitsubishi mini-splits; Electrolux W/D","https://www.zillow.com/b/41-34-45th-st-sunnyside-ny-BXv9pG/","",None),
+("sun","39-29 47th Avenue","Meets all","39-29 47th Ave #1C",2,1,"Not listed","Small landlord (6 units)",4400,0,0,"40 St-Lowery (7)",0.14,"Not listed",None,"Renovated; central air","https://www.zillow.com/homedetails/39-29-47th-Ave-1C-Sunnyside-NY-11104/440049523_zpid/","Now",None),
+# ---- Jackson Heights (7, plus E/M/R at Roosevelt Av, direct) ----
+("jh","37-46 72nd Street","Confirm detail","37-46 72nd St #12G (Roosevelt Parc)",2,2,"Yes","Corporate (Heller, 154 units)",4295,0,0,"Jackson Hts-Roosevelt Av (E/M/R/7)",0.05,"Garage (price not listed)",None,"Fees included; cooling type not listed",SE+"roosevelt-parc/12g","Now",None),
+("jh","94-18 34th Avenue","Borderline walk","94-18 34th Ave #507 (The34)",1,1,"Yes","Corporate (Heller, 164 units)",3225,0,0,"Junction Blvd (7)",0.4,"Garage (price not listed)",None,"New 2026 building; pets OK",SE+"the34/507","Now",None),
+]
 # stations: name, line code, label, lat, lon, area
 ST2=[("Grand Central","7","7",40.751431,-73.976041,"mid"),("5 Av","7","7",40.753821,-73.981963,"mid"),
 ("Lexington Av/53 St","EM","E M",40.757552,-73.969055,"mid"),("5 Av/53 St","EM","E M",40.760167,-73.975224,"mid"),
 ("Lexington Av/59 St","NRW","N R W",40.76266,-73.967258,"mid"),("5 Av/59 St","NRW","N R W",40.764811,-73.973347,"mid"),
 ("Greenpoint Av","G","G",40.731352,-73.954449,"gp"),("Nassau Av","G","G",40.724635,-73.951277,"gp"),("21 St","G","G",40.744065,-73.949724,"gp"),
-("Court Sq","G7EM","G 7 E M",40.747023,-73.945264,"gp"),("Vernon Blvd–Jackson Av","7","7",40.742626,-73.953581,"gp"),("Hunters Point Av","7","7",40.742216,-73.948916,"gp")]
+("Court Sq","G7EM","G 7 E M",40.747023,-73.945264,"gp"),("Vernon Blvd–Jackson Av","7","7",40.742626,-73.953581,"gp"),("Hunters Point Av","7","7",40.742216,-73.948916,"gp"),
+("Lexington Av/63 St","FQ","F Q",40.764629,-73.966113,"ues"),("68 St–Hunter College","6","6",40.768141,-73.96387,"ues"),("77 St","6","6",40.77362,-73.959874,"ues"),("86 St","456","4 5 6",40.779492,-73.955589,"ues"),("96 St","6","6",40.785672,-73.95107,"ues"),
+("72 St","Q","Q",40.768799,-73.958424,"ues"),("86 St (Q)","Q","Q",40.777891,-73.951787,"ues"),("96 St (Q)","Q","Q",40.784318,-73.947152,"ues"),
+("33 St–Rawson","7","7",40.744587,-73.930997,"sun"),("40 St–Lowery","7","7",40.743781,-73.924016,"sun"),("46 St–Bliss","7","7",40.743132,-73.918435,"sun"),("52 St","7","7",40.744149,-73.912549,"sun"),("61 St–Woodside","7","7",40.74563,-73.902984,"sun"),
+("69 St","7","7",40.746325,-73.896403,"jh"),("Jackson Hts–Roosevelt Av","EFMR7","E F M R 7",40.746644,-73.891338,"jh"),("82 St","7","7",40.747659,-73.883697,"jh"),("90 St–Elmhurst Av","7","7",40.748408,-73.876613,"jh"),("Junction Blvd","7","7",40.749145,-73.869527,"jh"),("65 St","MR","M R",40.749669,-73.898453,"jh")]

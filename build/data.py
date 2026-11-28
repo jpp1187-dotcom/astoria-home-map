@@ -129,7 +129,11 @@ LINES=[("#FCCC0A",["Astoria–Ditmars Blvd","Astoria Blvd","30 Av","Broadway","3
 ("#B933AD",["5 Av","Grand Central","Vernon Blvd–Jackson Av","Hunters Point Av","Court Sq","Queensboro Plaza"]),
 ("#0039A6",["5 Av/53 St","Lexington Av/53 St",CSQ_EM,"Queens Plaza"]),
 ("#FCCC0A",["5 Av/59 St","Lexington Av/59 St","Queensboro Plaza"]),
-("#6CBE45",["Nassau Av","Greenpoint Av","21 St","Court Sq"])]
+("#6CBE45",["Nassau Av","Greenpoint Av","21 St","Court Sq"]),
+("#B933AD",["Queensboro Plaza","33 St–Rawson","40 St–Lowery","46 St–Bliss","52 St","61 St–Woodside","69 St","Jackson Hts–Roosevelt Av","82 St","90 St–Elmhurst Av","Junction Blvd"]),
+("#00933C",["96 St","86 St","77 St","68 St–Hunter College","Lexington Av/59 St"]),
+("#FCCC0A",["96 St (Q)","86 St (Q)","72 St","Lexington Av/63 St"]),
+("#FF6319",["Jackson Hts–Roosevelt Av","65 St","Northern Blvd"])]
 lines=[dict(c=c,p=[xy(*(S_[x] if isinstance(x,str) else x)) for x in seq]) for c,seq in LINES]
 json.dump(dict(items=items,st=st,lines=lines),open(os.path.join(HERE,'data.json'),'w'),separators=(',',':'))
 print(len(items), len(json.dumps(items)))
