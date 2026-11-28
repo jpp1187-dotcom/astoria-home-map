@@ -67,6 +67,14 @@ aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-h
 .home .sq{width:11px;height:11px;margin-top:5px;background:var(--ink);transform:rotate(45deg)}
 .home .kv{margin-top:8px}
 .home .hint{grid-column:2/4;color:var(--muted);font-size:13px}
+.fpanel{display:contents}
+.bar.closed .fpanel{display:none}
+.ftog{font-weight:700;gap:8px}
+.ftog .car{transition:transform .15s}
+.bar.closed .ftog .car{transform:rotate(-90deg)}
+.fsum{font-size:13px;color:var(--muted)}
+.bar:not(.closed) .fsum{display:none}
+@media(max-width:860px){.legend{font-size:11px;padding:6px 9px;gap:1px;max-width:200px}header{padding-top:12px}.sub{font-size:13px}.fpanel{display:flex;flex-wrap:wrap;gap:10px 12px;width:100%}.bar.closed .fpanel{display:none}}
 footer{padding:8px max(2vw,14px);font-size:12px;color:var(--muted)}
 svg text{font-family:Archivo,sans-serif}
 @media(max-width:860px){main{grid-template-columns:1fr;height:auto}.mapwrap{height:62vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--line)}.list{max-height:none;overflow:visible}.detail{max-height:none}}
@@ -75,11 +83,15 @@ svg text{font-family:Archivo,sans-serif}
 <header><h1>Astoria home map</h1><span class="sub">Every listing in the tracker, with five-minute walk rings around the N/W and M/R stops. Last updated __UPDATED__.</span></header>
 <div class="bar">
  <div class="seg" role="group" aria-label="Rent or buy"><button id="mRent" aria-pressed="true">Rent</button><button id="mBuy" aria-pressed="false">Buy</button></div>
+ <button class="chip ftog" id="ftog" aria-expanded="true" aria-controls="fpanel"><span id="flbl">Filters</span><svg class="car" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <span class="fsum" id="fsum"></span>
+ <div class="fpanel" id="fpanel">
  <div class="grp" id="beds"><span class="lbl">Beds</span></div>
  <div class="grp" id="fits"><span class="lbl">Fit</span></div>
  <div class="grp"><span class="lbl">Gym</span><div class="seg" role="group" aria-label="Gym in building" id="gymseg"><button data-g="any" aria-pressed="true">Any</button><button data-g="no" aria-pressed="false">No gym</button><button data-g="yes" aria-pressed="false">Has gym</button></div></div>
  <div class="grp"><button class="chip" id="tSmall" aria-pressed="false">Small landlord</button><button class="chip" id="tPark" aria-pressed="false">Parking offered</button><button class="chip" id="tPick" aria-pressed="false">★ Email picks</button><button class="chip" id="tRing" aria-pressed="true">Walk rings</button><button class="chip" id="reset" style="border-style:dashed">Reset filters</button></div>
  <label class="grp"><span class="lbl">Max monthly</span><input type="range" id="max" min="2500" max="12000" step="100" value="12000"><b id="maxv" style="font-size:14px;min-width:64px">Any</b></label>
+ </div>
 </div>
 <main>
  <div class="mapwrap" id="wrap">
@@ -164,6 +176,7 @@ function render(){
  $('sortnote').textContent='Cheapest monthly first';
  gPins.innerHTML=list.slice().reverse().map(it=>{const sel=S.sel===it;const r=sel?11:(it.pick?8.5:7);return `${it.pick?`<circle cx="${it.p[0]}" cy="${it.p[1]}" r="${r+4}" fill="none" stroke="#c79100" stroke-width="3"/>`:''}${it.gym==='Yes'?`<rect class="pin" data-i="${D.items.indexOf(it)}" x="${it.p[0]-r*.9}" y="${it.p[1]-r*.9}" width="${r*1.8}" height="${r*1.8}" rx="2" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`:`<circle class="pin" data-i="${D.items.indexOf(it)}" cx="${it.p[0]}" cy="${it.p[1]}" r="${r}" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`}`}).join('');
  $('list').innerHTML=list.length?list.map(it=>`<button class="card${S.sel===it?' sel':''}" data-i="${D.items.indexOf(it)}"><span class="dot" style="background:${FIT[it.fit]}"></span><span class="addr">${esc(it.a)}${it.pick?'<span class="star">★</span>':''}</span><span class="amt">${money(it.mo)}<small>${S.mode==='rent'?'/mo':'est./mo'}</small></span><span class="meta">${esc(bedTxt(it))} · ${esc(it.mi)} mi to ${esc(it.stop)} · ${it.gym==='Yes'?'<b>Has gym</b>':it.gym==='No'?'No gym':'Gym not listed'} · ${esc((it.ll||'').replace(/ \(.*/,''))} · ${delta(it)}/mo vs. Bloomfield</span></button>`).join(''):`<div class="empty"><b>No listings match these filters.</b><br>Filters on now: ${esc(activeF().join(', ')||'none')}.<br><button class="chip" id="reset2" style="margin-top:10px">Reset all filters</button></div>`;
+ {const a=activeF().filter(x=>!/^Fit: Meets all \/ Confirm detail \/ Borderline walk$/.test(x));$('flbl').textContent=a.length?`Filters (${a.length})`:'Filters';$('fsum').textContent=a.length?a.join(' · '):'Showing everything that fits';}
  const r2=$('reset2');if(r2)r2.onclick=resetF;
  renderDetail();save();
 }
@@ -204,6 +217,11 @@ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{P.
 svg.addEventListener('pointerleave',()=>{$('tip').style.display='none'});
 $('zin').onclick=()=>zoom(1/1.4);$('zout').onclick=()=>zoom(1.4);$('zreset').onclick=()=>{V={...V0};setV()};
 $('bloom').onclick=()=>{const h=$('home');h.open=true;h.scrollIntoView({block:'nearest',behavior:'smooth'})};
+// collapsible filters
+let fOpen=null;try{fOpen=JSON.parse(localStorage.getItem('astoriaFilt')||'null')}catch(e){}
+if(fOpen===null)fOpen=window.innerWidth>860;
+function setF(){document.querySelector('.bar').classList.toggle('closed',!fOpen);$('ftog').setAttribute('aria-expanded',fOpen);try{localStorage.setItem('astoriaFilt',JSON.stringify(fOpen))}catch(e){}}
+$('ftog').onclick=()=>{fOpen=!fOpen;setF()};setF();
 setV();render();
 }
 </script>
