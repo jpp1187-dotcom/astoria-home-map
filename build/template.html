@@ -77,7 +77,8 @@ svg text{font-family:Archivo,sans-serif}
  <div class="seg" role="group" aria-label="Rent or buy"><button id="mRent" aria-pressed="true">Rent</button><button id="mBuy" aria-pressed="false">Buy</button></div>
  <div class="grp" id="beds"><span class="lbl">Beds</span></div>
  <div class="grp" id="fits"><span class="lbl">Fit</span></div>
- <div class="grp"><button class="chip" id="tGym" aria-pressed="false">No gym</button><button class="chip" id="tSmall" aria-pressed="false">Small landlord</button><button class="chip" id="tPark" aria-pressed="false">Parking offered</button><button class="chip" id="tPick" aria-pressed="false">★ Email picks</button><button class="chip" id="tRing" aria-pressed="true">Walk rings</button></div>
+ <div class="grp"><span class="lbl">Gym</span><div class="seg" role="group" aria-label="Gym in building" id="gymseg"><button data-g="any" aria-pressed="true">Any</button><button data-g="no" aria-pressed="false">No gym</button><button data-g="yes" aria-pressed="false">Has gym</button></div></div>
+ <div class="grp"><button class="chip" id="tSmall" aria-pressed="false">Small landlord</button><button class="chip" id="tPark" aria-pressed="false">Parking offered</button><button class="chip" id="tPick" aria-pressed="false">★ Email picks</button><button class="chip" id="tRing" aria-pressed="true">Walk rings</button></div>
  <label class="grp"><span class="lbl">Max monthly</span><input type="range" id="max" min="2500" max="12000" step="100" value="12000"><b id="maxv" style="font-size:14px;min-width:64px">Any</b></label>
 </div>
 <main>
@@ -105,9 +106,9 @@ const D=JSON.parse(document.getElementById('data').textContent);
 const L=JSON.parse(document.getElementById('layers').textContent);
 const BASE=2590, RING=100.6;
 const FIT={"Meets all":"var(--ok)","Confirm detail":"var(--chk)","Borderline walk":"var(--bord)","Too far":"var(--far)"};
-const S={mode:'rent',beds:'any',fits:new Set(["Meets all","Confirm detail","Borderline walk"]),noGym:true,small:false,park:false,pick:false,ring:true,max:12000,sel:null};
-try{const s=JSON.parse(localStorage.getItem('astoriaMap')||'null');if(s){Object.assign(S,s,{fits:new Set(s.fits||[]),sel:null})}}catch(e){}
-const save=()=>{try{localStorage.setItem('astoriaMap',JSON.stringify({...S,fits:[...S.fits],sel:null}))}catch(e){}};
+const S={mode:'rent',beds:'any',fits:new Set(["Meets all","Confirm detail","Borderline walk"]),gym:'any',small:false,park:false,pick:false,ring:true,max:12000,sel:null};
+try{const s=JSON.parse(localStorage.getItem('astoriaMap2')||'null');if(s){Object.assign(S,s,{fits:new Set(s.fits||[]),sel:null})}}catch(e){}
+const save=()=>{try{localStorage.setItem('astoriaMap2',JSON.stringify({...S,fits:[...S.fits],sel:null}))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
@@ -140,25 +141,26 @@ const gPins=document.createElementNS(NS,'g');svg.appendChild(gPins);
 // controls
 $('beds').insertAdjacentHTML('beforeend',[['any','Any'],['0','Studio'],['1','1'],['2','2'],['3','3+']].map(([v,t])=>`<button class="chip" data-b="${v}" aria-pressed="false">${t}</button>`).join(''));
 $('fits').insertAdjacentHTML('beforeend',Object.keys(FIT).map(f=>`<button class="chip" data-f="${esc(f)}" aria-pressed="false"><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</button>`).join(''));
-$('legend').innerHTML=Object.keys(FIT).map(f=>`<div><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</div>`).join('')+`<div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #c79100"></span>★ In this week's email</div><div><span style="width:22px;height:5px;background:#FCCC0A;border:1px solid #000;display:inline-block"></span>N/W <span style="width:22px;height:5px;background:#FF6319;border:1px solid #000;display:inline-block;margin-left:6px"></span>M/R</div>`;
+$('legend').innerHTML=Object.keys(FIT).map(f=>`<div><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</div>`).join('')+`<div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #c79100"></span>★ In this week's email</div><div><span class="dot" style="background:var(--muted)"></span>No gym <span class="dot" style="background:var(--muted);border-radius:2px;margin-left:8px"></span>Building has a gym</div><div><span style="width:22px;height:5px;background:#FCCC0A;border:1px solid #000;display:inline-block"></span>N/W <span style="width:22px;height:5px;background:#FF6319;border:1px solid #000;display:inline-block;margin-left:6px"></span>M/R</div>`;
 const isSmall=it=>/^Small landlord/.test(it.ll||'');
 function bedsOk(it){if(S.beds==='any')return true;const b=it.b??-1;return S.beds==='3'?b>=3:b===+S.beds}
-function shown(){return D.items.filter(it=>it.k===S.mode&&S.fits.has(it.fit)&&bedsOk(it)&&(!S.noGym||it.gym!=='Yes')&&(!S.small||isSmall(it))&&(!S.park||it.hasPark)&&(!S.pick||it.pick)&&it.mo<=S.max).sort((a,b)=>a.mo-b.mo)}
+function shown(){return D.items.filter(it=>it.k===S.mode&&S.fits.has(it.fit)&&bedsOk(it)&&(S.gym==='any'||(S.gym==='yes'?it.gym==='Yes':it.gym!=='Yes'))&&(!S.small||isSmall(it))&&(!S.park||it.hasPark)&&(!S.pick||it.pick)&&it.mo<=S.max).sort((a,b)=>a.mo-b.mo)}
 function delta(it){const d=it.mo-BASE;return (d>=0?'+':'−')+money(Math.abs(d))}
 function bedTxt(it){return (it.b===0?'Studio':it.b+' bed')+(it.ba?' · '+it.ba+' bath':'')}
 function render(){
  $('mRent').setAttribute('aria-pressed',S.mode==='rent');$('mBuy').setAttribute('aria-pressed',S.mode==='buy');
  document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.beds));
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',S.fits.has(b.dataset.f)));
- [['tGym','noGym'],['tSmall','small'],['tPark','park'],['tPick','pick'],['tRing','ring']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',S[k]));
+ [['tSmall','small'],['tPark','park'],['tPick','pick'],['tRing','ring']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',S[k]));
+ document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.gym));
  $('tPick').style.display=S.mode==='rent'?'':'none';
  $('max').value=S.max;$('maxv').textContent=S.max>=12000?'Any':money(S.max);
  $('rings').style.display=S.ring?'':'none';
  const list=shown();
  $('count').textContent=`${list.length} ${S.mode==='rent'?'rentals':'homes for sale'} shown`;
  $('sortnote').textContent='Cheapest monthly first';
- gPins.innerHTML=list.slice().reverse().map(it=>{const sel=S.sel===it;const r=sel?11:(it.pick?8.5:7);return `${it.pick?`<circle cx="${it.p[0]}" cy="${it.p[1]}" r="${r+4}" fill="none" stroke="#c79100" stroke-width="3"/>`:''}<circle class="pin" data-i="${D.items.indexOf(it)}" cx="${it.p[0]}" cy="${it.p[1]}" r="${r}" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`}).join('');
- $('list').innerHTML=list.length?list.map(it=>`<button class="card${S.sel===it?' sel':''}" data-i="${D.items.indexOf(it)}"><span class="dot" style="background:${FIT[it.fit]}"></span><span class="addr">${esc(it.a)}${it.pick?'<span class="star">★</span>':''}</span><span class="amt">${money(it.mo)}<small>${S.mode==='rent'?'/mo':'est./mo'}</small></span><span class="meta">${esc(bedTxt(it))} · ${esc(it.mi)} mi to ${esc(it.stop)} · ${it.gym==='Yes'?'Gym':'No gym'} · ${esc((it.ll||'').replace(/ \(.*/,''))} · ${delta(it)}/mo vs. Bloomfield</span></button>`).join(''):`<div class="empty">No listings match these filters. Try adding a fit type or raising the max monthly.</div>`;
+ gPins.innerHTML=list.slice().reverse().map(it=>{const sel=S.sel===it;const r=sel?11:(it.pick?8.5:7);return `${it.pick?`<circle cx="${it.p[0]}" cy="${it.p[1]}" r="${r+4}" fill="none" stroke="#c79100" stroke-width="3"/>`:''}${it.gym==='Yes'?`<rect class="pin" data-i="${D.items.indexOf(it)}" x="${it.p[0]-r*.9}" y="${it.p[1]-r*.9}" width="${r*1.8}" height="${r*1.8}" rx="2" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`:`<circle class="pin" data-i="${D.items.indexOf(it)}" cx="${it.p[0]}" cy="${it.p[1]}" r="${r}" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`}`}).join('');
+ $('list').innerHTML=list.length?list.map(it=>`<button class="card${S.sel===it?' sel':''}" data-i="${D.items.indexOf(it)}"><span class="dot" style="background:${FIT[it.fit]}"></span><span class="addr">${esc(it.a)}${it.pick?'<span class="star">★</span>':''}</span><span class="amt">${money(it.mo)}<small>${S.mode==='rent'?'/mo':'est./mo'}</small></span><span class="meta">${esc(bedTxt(it))} · ${esc(it.mi)} mi to ${esc(it.stop)} · ${it.gym==='Yes'?'<b>Has gym</b>':it.gym==='No'?'No gym':'Gym not listed'} · ${esc((it.ll||'').replace(/ \(.*/,''))} · ${delta(it)}/mo vs. Bloomfield</span></button>`).join(''):`<div class="empty">No listings match these filters. Try adding a fit type or raising the max monthly.</div>`;
  renderDetail();save();
 }
 function renderDetail(){const it=S.sel,el=$('detail');if(!it||!shown().includes(it)){el.classList.remove('on');el.innerHTML='';return}
@@ -176,7 +178,8 @@ function select(i,center){S.sel=D.items[i];render();if(center){const p=S.sel.p;V
 $('mRent').onclick=()=>{S.mode='rent';S.sel=null;render()};$('mBuy').onclick=()=>{S.mode='buy';S.sel=null;S.pick=false;render()};
 $('beds').onclick=e=>{const b=e.target.closest('[data-b]');if(b){S.beds=b.dataset.b;render()}};
 $('fits').onclick=e=>{const b=e.target.closest('[data-f]');if(b){const f=b.dataset.f;S.fits.has(f)?S.fits.delete(f):S.fits.add(f);render()}};
-[['tGym','noGym'],['tSmall','small'],['tPark','park'],['tPick','pick'],['tRing','ring']].forEach(([id,k])=>$(id).onclick=()=>{S[k]=!S[k];render()});
+[['tSmall','small'],['tPark','park'],['tPick','pick'],['tRing','ring']].forEach(([id,k])=>$(id).onclick=()=>{S[k]=!S[k];render()});
+$('gymseg').onclick=e=>{const b=e.target.closest('[data-g]');if(b){S.gym=b.dataset.g;render()}};
 $('max').oninput=e=>{S.max=+e.target.value;render()};
 $('list').onclick=e=>{const c=e.target.closest('.card');if(c)select(+c.dataset.i,true)};
 // pan / zoom

@@ -16,5 +16,5 @@ Live page: https://jpp1187-dotcom.github.io/astoria-home-map/
 
 ## Search rules
 Must-haves: dishwasher, in-unit washer/dryer, central air/heat or mini-splits (no window units), within about 0.25 mi of an N/W or M/R stop (0.25–0.45 mi is "Borderline walk").
-Preferences: no gym in building (gym buildings mean corporate landlords), small landlords, 2BR/1BA+, parking with price noted.
+Include buildings with and without gyms; record "Gym in building" Yes/No for every listing (the map has a gym filter). Preferences: small landlords, 2BR/1BA+, parking with price noted.
 Bloomfield baseline for comparison: $2,590/mo ($2,500 rent + $90 parking).
