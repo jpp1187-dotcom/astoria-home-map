@@ -78,7 +78,7 @@ svg text{font-family:Archivo,sans-serif}
  <div class="grp" id="beds"><span class="lbl">Beds</span></div>
  <div class="grp" id="fits"><span class="lbl">Fit</span></div>
  <div class="grp"><span class="lbl">Gym</span><div class="seg" role="group" aria-label="Gym in building" id="gymseg"><button data-g="any" aria-pressed="true">Any</button><button data-g="no" aria-pressed="false">No gym</button><button data-g="yes" aria-pressed="false">Has gym</button></div></div>
- <div class="grp"><button class="chip" id="tSmall" aria-pressed="false">Small landlord</button><button class="chip" id="tPark" aria-pressed="false">Parking offered</button><button class="chip" id="tPick" aria-pressed="false">★ Email picks</button><button class="chip" id="tRing" aria-pressed="true">Walk rings</button></div>
+ <div class="grp"><button class="chip" id="tSmall" aria-pressed="false">Small landlord</button><button class="chip" id="tPark" aria-pressed="false">Parking offered</button><button class="chip" id="tPick" aria-pressed="false">★ Email picks</button><button class="chip" id="tRing" aria-pressed="true">Walk rings</button><button class="chip" id="reset" style="border-style:dashed">Reset filters</button></div>
  <label class="grp"><span class="lbl">Max monthly</span><input type="range" id="max" min="2500" max="12000" step="100" value="12000"><b id="maxv" style="font-size:14px;min-width:64px">Any</b></label>
 </div>
 <main>
@@ -145,6 +145,9 @@ $('legend').innerHTML=Object.keys(FIT).map(f=>`<div><span class="dot" style="bac
 const isSmall=it=>/^Small landlord/.test(it.ll||'');
 function bedsOk(it){if(S.beds==='any')return true;const b=it.b??-1;return S.beds==='3'?b>=3:b===+S.beds}
 function shown(){return D.items.filter(it=>it.k===S.mode&&S.fits.has(it.fit)&&bedsOk(it)&&(S.gym==='any'||(S.gym==='yes'?it.gym==='Yes':it.gym!=='Yes'))&&(!S.small||isSmall(it))&&(!S.park||it.hasPark)&&(!S.pick||it.pick)&&it.mo<=S.max).sort((a,b)=>a.mo-b.mo)}
+const DEF={mode:'rent',beds:'any',fits:["Meets all","Confirm detail","Borderline walk"],gym:'any',small:false,park:false,pick:false,ring:true,max:12000};
+function activeF(){const a=[];if(S.beds!=='any')a.push('Beds: '+(S.beds==='0'?'Studio':S.beds==='3'?'3+':S.beds));if(!S.fits.size)a.push('no fit types selected');else if(S.fits.size<4)a.push('Fit: '+[...S.fits].join(' / '));if(S.gym!=='any')a.push(S.gym==='yes'?'Has gym':'No gym');if(S.small)a.push('Small landlord');if(S.park)a.push('Parking offered');if(S.pick)a.push('Email picks');if(S.max<12000)a.push('Max '+money(S.max)+'/mo');return a}
+function resetF(){Object.assign(S,DEF,{mode:S.mode,fits:new Set(DEF.fits),sel:null});render()}
 function delta(it){const d=it.mo-BASE;return (d>=0?'+':'−')+money(Math.abs(d))}
 function bedTxt(it){return (it.b===0?'Studio':it.b+' bed')+(it.ba?' · '+it.ba+' bath':'')}
 function render(){
@@ -160,7 +163,8 @@ function render(){
  $('count').textContent=`${list.length} ${S.mode==='rent'?'rentals':'homes for sale'} shown`;
  $('sortnote').textContent='Cheapest monthly first';
  gPins.innerHTML=list.slice().reverse().map(it=>{const sel=S.sel===it;const r=sel?11:(it.pick?8.5:7);return `${it.pick?`<circle cx="${it.p[0]}" cy="${it.p[1]}" r="${r+4}" fill="none" stroke="#c79100" stroke-width="3"/>`:''}${it.gym==='Yes'?`<rect class="pin" data-i="${D.items.indexOf(it)}" x="${it.p[0]-r*.9}" y="${it.p[1]-r*.9}" width="${r*1.8}" height="${r*1.8}" rx="2" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`:`<circle class="pin" data-i="${D.items.indexOf(it)}" cx="${it.p[0]}" cy="${it.p[1]}" r="${r}" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`}`}).join('');
- $('list').innerHTML=list.length?list.map(it=>`<button class="card${S.sel===it?' sel':''}" data-i="${D.items.indexOf(it)}"><span class="dot" style="background:${FIT[it.fit]}"></span><span class="addr">${esc(it.a)}${it.pick?'<span class="star">★</span>':''}</span><span class="amt">${money(it.mo)}<small>${S.mode==='rent'?'/mo':'est./mo'}</small></span><span class="meta">${esc(bedTxt(it))} · ${esc(it.mi)} mi to ${esc(it.stop)} · ${it.gym==='Yes'?'<b>Has gym</b>':it.gym==='No'?'No gym':'Gym not listed'} · ${esc((it.ll||'').replace(/ \(.*/,''))} · ${delta(it)}/mo vs. Bloomfield</span></button>`).join(''):`<div class="empty">No listings match these filters. Try adding a fit type or raising the max monthly.</div>`;
+ $('list').innerHTML=list.length?list.map(it=>`<button class="card${S.sel===it?' sel':''}" data-i="${D.items.indexOf(it)}"><span class="dot" style="background:${FIT[it.fit]}"></span><span class="addr">${esc(it.a)}${it.pick?'<span class="star">★</span>':''}</span><span class="amt">${money(it.mo)}<small>${S.mode==='rent'?'/mo':'est./mo'}</small></span><span class="meta">${esc(bedTxt(it))} · ${esc(it.mi)} mi to ${esc(it.stop)} · ${it.gym==='Yes'?'<b>Has gym</b>':it.gym==='No'?'No gym':'Gym not listed'} · ${esc((it.ll||'').replace(/ \(.*/,''))} · ${delta(it)}/mo vs. Bloomfield</span></button>`).join(''):`<div class="empty"><b>No listings match these filters.</b><br>Filters on now: ${esc(activeF().join(', ')||'none')}.<br><button class="chip" id="reset2" style="margin-top:10px">Reset all filters</button></div>`;
+ const r2=$('reset2');if(r2)r2.onclick=resetF;
  renderDetail();save();
 }
 function renderDetail(){const it=S.sel,el=$('detail');if(!it||!shown().includes(it)){el.classList.remove('on');el.innerHTML='';return}
@@ -179,6 +183,7 @@ $('mRent').onclick=()=>{S.mode='rent';S.sel=null;render()};$('mBuy').onclick=()=
 $('beds').onclick=e=>{const b=e.target.closest('[data-b]');if(b){S.beds=b.dataset.b;render()}};
 $('fits').onclick=e=>{const b=e.target.closest('[data-f]');if(b){const f=b.dataset.f;S.fits.has(f)?S.fits.delete(f):S.fits.add(f);render()}};
 [['tSmall','small'],['tPark','park'],['tPick','pick'],['tRing','ring']].forEach(([id,k])=>$(id).onclick=()=>{S[k]=!S[k];render()});
+$('reset').onclick=resetF;
 $('gymseg').onclick=e=>{const b=e.target.closest('[data-g]');if(b){S.gym=b.dataset.g;render()}};
 $('max').oninput=e=>{S.max=+e.target.value;render()};
 $('list').onclick=e=>{const c=e.target.closest('.card');if(c)select(+c.dataset.i,true)};
