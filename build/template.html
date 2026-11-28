@@ -74,9 +74,10 @@ aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-h
 .bar.closed .ftog .car{transform:rotate(-90deg)}
 .fsum{font-size:13px;color:var(--muted)}
 .bar:not(.closed) .fsum{display:none}
-@media(max-width:860px){.legend{font-size:11px;padding:6px 9px;gap:1px;max-width:200px}header{padding-top:12px}.sub{font-size:13px}.fpanel{display:flex;flex-wrap:wrap;gap:10px 12px;width:100%}.bar.closed .fpanel{display:none}}
-.tabs{display:flex;gap:4px;padding:0 max(2vw,14px);border-bottom:1px solid var(--line);overflow-x:auto}
-.tabs button{font:inherit;font-weight:600;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+@media(max-width:860px){.legend{font-size:11px;padding:6px 9px;gap:1px;max-width:250px}.legend div{flex-wrap:wrap;row-gap:2px}header{padding-top:12px}.sub{font-size:13px}.fpanel{display:flex;flex-wrap:wrap;gap:10px 12px;width:100%}.bar.closed .fpanel{display:none}}
+.tabs{display:flex;gap:4px;padding:0 max(2vw,14px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;scroll-snap-align:start;font:inherit;font-weight:600;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .anote{font-size:13px;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);display:none}
 footer{padding:8px max(2vw,14px);font-size:12px;color:var(--muted)}
@@ -181,6 +182,7 @@ function render(){
  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.gym));
  $('tPick').style.display=S.mode==='rent'&&S.ar==='astoria'?'':'none';
  document.querySelectorAll('[data-ar]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ar===S.ar));
+ {const t=document.querySelector(`.tabs [data-ar="${S.ar}"]`);if(t){const n=t.parentElement;const l=t.offsetLeft-n.offsetLeft-16;if(l<n.scrollLeft||l+t.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=l}}
  $('title').textContent=AREA[S.ar].t;document.title=AREA[S.ar].t;
  $('anote').textContent=AREA[S.ar].n;$('anote').style.display=AREA[S.ar].n?'block':'none';
  $('mBuy').disabled=S.ar!=='astoria';$('mBuy').title=S.ar!=='astoria'?'Homes for sale are only scanned in Astoria so far':'';$('mBuy').style.opacity=S.ar!=='astoria'?.4:1;
