@@ -61,6 +61,12 @@ aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-h
 .detail a.go{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
 .detail .x{float:right;border:0;background:none;color:var(--muted);font:inherit;font-size:22px;width:44px;height:44px;cursor:pointer;margin:-10px -10px 0 0}
 .empty{padding:28px 16px;color:var(--muted)}
+.home{padding:12px 16px;border-bottom:1px solid var(--line);background:light-dark(#f3f1ec,#22262d)}
+.home summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:start;min-height:44px}
+.home summary::-webkit-details-marker{display:none}
+.home .sq{width:11px;height:11px;margin-top:5px;background:var(--ink);transform:rotate(45deg)}
+.home .kv{margin-top:8px}
+.home .hint{grid-column:2/4;color:var(--muted);font-size:13px}
 footer{padding:8px max(2vw,14px);font-size:12px;color:var(--muted)}
 svg text{font-family:Archivo,sans-serif}
 @media(max-width:860px){main{grid-template-columns:1fr;height:auto}.mapwrap{height:62vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--line)}.list{max-height:none;overflow:visible}.detail{max-height:none}}
@@ -79,9 +85,12 @@ svg text{font-family:Archivo,sans-serif}
   <svg id="map" role="img" aria-label="Map of Astoria with listings"></svg>
   <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view" style="font-size:14px">⟲</button></div>
   <div class="legend" id="legend"></div>
+  <button class="chip" id="bloom" style="position:absolute;left:12px;top:12px;background:var(--panel)" aria-label="Show Bloomfield details">◆ Bloomfield, NJ ≈ 14 mi west · $2,590/mo</button>
   <div class="tip" id="tip"></div>
  </div>
  <aside>
+  <details class="home" id="home"><summary><span class="sq"></span><span class="addr">Staying in Bloomfield, NJ <span style="font-weight:500;color:var(--muted)">(where we are now)</span></span><span class="amt">$2,590<small>/mo</small></span><span class="hint">Small 2 bed · $31,080/yr · tap for details</span></summary>
+<dl class="kv"><dt>Rent</dt><dd>$2,500/mo</dd><dt>Parking</dt><dd>$90/mo</dd><dt>Housing total</dt><dd>$2,590/mo · $31,080/yr</dd><dt>Commute</dt><dd>About $306/mo for the 3-day/week NYC commute (NJ Transit $17.50 round trip + two $3 subway rides). With it: about $2,896/mo. Moving to Astoria saves this cost and about 17 hours a month.</dd><dt>Has</dt><dd>In-unit washer/dryer, parking, free gym</dd><dt>Missing</dt><dd>Dishwasher</dd><dt>How to read</dt><dd>Every listing shows its monthly difference from $2,590 (rent + parking only).</dd></dl></details>
   <div class="count"><span id="count"></span><span id="sortnote">Cheapest first</span></div>
   <div class="detail" id="detail" aria-live="polite"></div>
   <div class="list" id="list"></div>
@@ -186,6 +195,7 @@ const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null;if(!P.size)svg.classLi
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{P.delete(e.pointerId);svg.classList.remove('drag')});
 svg.addEventListener('pointerleave',()=>{$('tip').style.display='none'});
 $('zin').onclick=()=>zoom(1/1.4);$('zout').onclick=()=>zoom(1.4);$('zreset').onclick=()=>{V={...V0};setV()};
+$('bloom').onclick=()=>{const h=$('home');h.open=true;h.scrollIntoView({block:'nearest',behavior:'smooth'})};
 setV();render();
 }
 </script>
