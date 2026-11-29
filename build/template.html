@@ -78,7 +78,21 @@ aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-h
 .tabs{display:flex;gap:4px;padding:0 max(2vw,14px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:0 0 auto;scroll-snap-align:start;font:inherit;font-weight:600;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs .thint{flex:0 0 auto;align-self:center;font-size:12.5px;color:var(--muted);padding:0 8px;white-space:nowrap}
+.card{position:relative}
+.acts{grid-column:2/4;display:flex;gap:6px;margin-top:4px}
+.hb{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.hb[aria-pressed=true]{border-color:#d0345a;color:#d0345a;font-weight:700}
+.hb.ar[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.card.isarch{opacity:.62}
+.heart{color:#d0345a;margin-left:5px;font-size:13px}
+.mynote{grid-column:2/4;font-size:13px;background:light-dark(#fff6d6,#3a3320);border-radius:6px;padding:3px 8px;margin-top:3px}
+.ours{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.ours textarea{width:100%;min-height:64px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.ours .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ours .by{font-size:12.5px;color:var(--muted)}
+.sync{font-size:12px;color:var(--muted)}
 .anote{font-size:13px;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);display:none}
 main.nomap{grid-template-columns:1fr}
 main.nomap .mapwrap{display:none}
@@ -97,9 +111,10 @@ svg text{font-family:Archivo,sans-serif}
 @media(prefers-reduced-motion:no-preference){svg#map .pin{transition:r .15s}}
 </style></head><body>
 <header><h1 id="title">Astoria home map</h1><span class="sub">Every listing in the tracker, with five-minute walk rings around the subway stops. Last updated __UPDATED__.</span></header>
-<nav class="tabs" role="tablist" aria-label="Area"><button role="tab" data-ar="astoria">Astoria</button><button role="tab" data-ar="mid">Midtown East</button><button role="tab" data-ar="gp">Greenpoint</button><button role="tab" data-ar="ues">Upper East Side</button><button role="tab" data-ar="sun">Sunnyside</button><button role="tab" data-ar="jh">Jackson Heights</button></nav>
+<nav class="tabs" aria-label="Areas"><button data-ar="all">All areas</button><button data-ar="astoria">Astoria</button><button data-ar="mid">Midtown East</button><button data-ar="gp">Greenpoint</button><button data-ar="ues">Upper East Side</button><button data-ar="sun">Sunnyside</button><button data-ar="jh">Jackson Heights</button><span class="thint" id="thint">Tap areas to combine them</span></nav>
 <div class="bar">
  <div class="seg" role="group" aria-label="Rent or buy"><button id="mRent" aria-pressed="true">Rent</button><button id="mBuy" aria-pressed="false">Buy</button></div>
+ <div class="seg" role="group" aria-label="Which listings" id="vseg"><button data-v="active" aria-pressed="true">Active</button><button data-v="fav" aria-pressed="false">♥ Saved</button><button data-v="arch" aria-pressed="false">Archived</button></div>
  <button class="chip" id="tMap" aria-pressed="false" aria-controls="wrap"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5z M5.5 2v10.5 M10.5 3.5V14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="tMapL">Hide map</span></button>
  <button class="chip ftog" id="ftog" aria-expanded="true" aria-controls="fpanel"><span id="flbl">Filters</span><svg class="car" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <span class="fsum" id="fsum"></span>
@@ -128,7 +143,7 @@ svg text{font-family:Archivo,sans-serif}
   <div class="list" id="list"></div>
  </aside>
 </main>
-<footer>Monthly for rentals is net effective rent plus parking where priced. Monthly for sales is the estimated payment at 7.25%, 20% down, 30 years, plus charges, taxes and $100 insurance. Bloomfield baseline: $2,590/mo. Rings are 0.25 mi straight-line. Map data © OpenStreetMap contributors.</footer>
+<footer><span class="sync" id="sync"></span> Monthly for rentals is net effective rent plus parking where priced. Monthly for sales is the estimated payment at 7.25%, 20% down, 30 years, plus charges, taxes and $100 insurance. Bloomfield baseline: $2,590/mo. Rings are 0.25 mi straight-line. Map data © OpenStreetMap contributors.</footer>
 <script type="application/json" id="data">__DATA__</script>
 <script type="application/json" id="layers">__LAYERS__</script>
 <script>
@@ -137,19 +152,42 @@ const D=JSON.parse(document.getElementById('data').textContent);
 const L=JSON.parse(document.getElementById('layers').textContent);
 const BASE=2590, RING=100.6;
 const FIT={"Meets all":"var(--ok)","Confirm detail":"var(--chk)","Borderline walk":"var(--bord)","Too far":"var(--far)"};
-const S={ar:'astoria',mode:'rent',beds:'any',fits:new Set(["Meets all","Confirm detail","Borderline walk"]),gym:'any',small:false,park:false,pick:false,ring:true,max:12000,sel:null};
-try{const s=JSON.parse(localStorage.getItem('astoriaMap3')||'null');if(s){Object.assign(S,s,{fits:new Set(s.fits||[]),sel:null})}}catch(e){}
-const save=()=>{try{localStorage.setItem('astoriaMap3',JSON.stringify({...S,fits:[...S.fits],sel:null}))}catch(e){}};
+const FC={...FIT,"Off market":"#b9bcc2"};
+const ARS=['astoria','mid','gp','ues','sun','jh'];
+const NAMES={astoria:'Astoria',mid:'Midtown East',gp:'Greenpoint',ues:'Upper East Side',sun:'Sunnyside',jh:'Jackson Heights'};
+const SHEET='__SHEET__'.startsWith('__')?'':'__SHEET__';
+const S={ars:ARS.slice(),view:'active',who:'',mode:'rent',beds:'any',fits:new Set(["Meets all","Confirm detail","Borderline walk"]),gym:'any',small:false,park:false,pick:false,ring:true,max:12000,sel:null};
+try{const s=JSON.parse(localStorage.getItem('astoriaMap4')||'null');if(s){Object.assign(S,s,{fits:new Set(s.fits||[]),sel:null})}}catch(e){}
+S.ars=(S.ars||[]).filter(a=>ARS.includes(a));if(!S.ars.length)S.ars=ARS.slice();if(!['active','fav','arch'].includes(S.view))S.view='active';
+const save=()=>{try{localStorage.setItem('astoriaMap4',JSON.stringify({...S,fits:[...S.fits],sel:null}))}catch(e){}};
+// ---- saved / archived status, shared through the Google Sheet ----
+const keyOf=it=>it.ar+'|'+it.k+'|'+it.a;
+let ST={};try{ST=JSON.parse(localStorage.getItem('homeMapStatus')||'{}')||{}}catch(e){ST={}}
+const saveST=()=>{try{localStorage.setItem('homeMapStatus',JSON.stringify(ST))}catch(e){}};
+const stOf=it=>ST[keyOf(it)]||{};
+let syncMsg=SHEET?'Connecting to the shared sheet…':'♥ and Archive are saved on this device only (shared sheet not connected yet).';
+const setSync=m=>{syncMsg=m;const el=document.getElementById('sync');if(el)el.textContent=m};
+async function sendST(k){const e=ST[k];if(!SHEET||!e)return;
+ const q=new URLSearchParams({action:'set',key:k,fav:e.fav?'1':'0',arch:e.arch?'1':'0',note:(e.note||'').slice(0,1500),by:e.by||''});
+ try{const r=await fetch(SHEET+'?'+q.toString());const j=await r.json();if(!j.ok)throw 0;if(ST[k]===e){delete e.p;saveST()}setSync('Saved to the shared sheet.')}catch(err){setSync('Could not reach the shared sheet; your change is kept on this device and will retry.')}}
+async function pullST(){if(!SHEET)return;
+ try{const r=await fetch(SHEET+'?action=list&t='+Date.now());const j=await r.json();if(!j.ok)throw 0;const rem=j.items||{};
+  const pend=Object.entries(ST).filter(([k,e])=>e.p);const nx={};for(const [k,e] of Object.entries(rem))nx[k]={fav:!!e.fav,arch:!!e.arch,note:e.note||'',by:e.by||''};
+  for(const [k,e] of pend)nx[k]=e;ST=nx;saveST();render();setSync('Shared sheet connected · ♥ and Archive sync for both of you.');for(const [k] of pend)sendST(k)}
+ catch(err){setSync('Could not reach the shared sheet right now; showing what this device last saw.')}}
+function setST(it,ch){const k=keyOf(it);const e={...(ST[k]||{}),...ch,by:S.who||'',p:1};if(!e.fav&&!e.arch&&!e.note&&!SHEET){delete ST[k]}else ST[k]=e;saveST();render();sendST(k)}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const pts=s=>s.split(' ').map(p=>p.split(',').map(Number));
 const path=a=>'M'+a.map(p=>p.join(',')).join('L');
 const svg=$('map'),NS='http://www.w3.org/2000/svg';
-const VIEWS={astoria:{x:-520,y:-480,w:1000,h:960},mid:{x:-1360,y:-60,w:760,h:860},gp:{x:-900,y:440,w:700,h:880},ues:{x:-1030,y:-800,w:720,h:920},sun:{x:-280,y:300,w:640,h:620},jh:{x:420,y:170,w:840,h:640}};
+const VIEWS0={astoria:{x:-520,y:-480,w:1000,h:960},mid:{x:-1360,y:-60,w:760,h:860},gp:{x:-900,y:440,w:700,h:880},ues:{x:-1030,y:-800,w:720,h:920},sun:{x:-280,y:300,w:640,h:620},jh:{x:420,y:170,w:840,h:640}};
 const AREA={astoria:{t:'Astoria home map',n:''},mid:{t:'Midtown East home map',n:'Rings are around stops with a direct train to Queensboro Plaza or Queens Plaza: the 7 at Grand Central and 5 Av, the E/M at 53 St, and the N/R/W at 59 St. Listings near only the 6 need a transfer. Rentals only.'},gp:{t:'Greenpoint home map',n:'The G goes to Court Sq, not Queens Plaza: ride it to Court Sq, then take the 7/E/M one stop or walk about 10 minutes. The 7 at Vernon Blvd–Jackson Av runs direct, but it is across the Pulaski Bridge. Rentals only.'},ues:{t:'Upper East Side home map',n:'Only the N/R/W at Lexington Av/59 St runs straight to Queensboro Plaza, and nothing affordable is near it. The rings here are around the 4/5/6 and Q stops: ride the 4/5/6 to 59 St, or the Q to 57 St–7 Av, and switch to the N/W. Rentals up to about $7,000.'},sun:{t:'Sunnyside home map',n:'The 7 runs straight to Queensboro Plaza, 3–5 stops away. Few Sunnyside rentals have every must-have; StreetEasy could not be read for this area, so this list comes from Zillow. Rentals only.'},jh:{t:'Jackson Heights home map',n:'The E (express), M and R at Roosevelt Av run straight to Queens Plaza, and the 7 to Queensboro Plaza. Few Jackson Heights rentals have every must-have; most stock is older co-ops with shared laundry. Rentals only.'}};
-let V0=VIEWS.astoria;let V={...V0};
-const setV=()=>svg.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);
+function viewFor(ars){const vs=ars.map(a=>VIEWS0[a]);if(vs.length===1)return {...vs[0]};const x=Math.min(...vs.map(v=>v.x)),y=Math.min(...vs.map(v=>v.y)),X=Math.max(...vs.map(v=>v.x+v.w)),Y=Math.max(...vs.map(v=>v.y+v.h));return {x,y,w:X-x,h:Y-y}}
+let V0=viewFor(S.ars);let V={...V0};
+let pk=0;const pinK=()=>Math.round(Math.min(3.2,Math.max(1,V.w/1000))*4)/4;
+const setV=()=>{svg.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);if(pinK()!==pk&&typeof drawPins==='function')drawPins()};
 // static layers
 const coast=L.coast.split('|').map(pts);
 const parks=L.parks.split('|').map(s=>{const [n,p]=s.split('~');return {n,p:pts(p)}});
@@ -174,54 +212,80 @@ base+=`<g>${st.map(s=>`<circle cx="${s.p[0]}" cy="${s.p[1]}" r="6.5" fill="#fff"
 base+=`<text x="-520" y="-120" font-size="15" font-style="italic" fill="light-dark(#3d6f8f,#7fb3d6)" transform="rotate(-58 -520 -120)">East River</text><text x="-960" y="700" font-size="15" font-style="italic" fill="light-dark(#3d6f8f,#7fb3d6)" transform="rotate(-70 -960 700)">East River</text>`;
 const gBase=document.createElementNS(NS,'g');gBase.innerHTML=base;svg.appendChild(gBase);
 const gPins=document.createElementNS(NS,'g');svg.appendChild(gPins);
+const gAreas=document.createElementNS(NS,'g');gAreas.setAttribute('pointer-events','none');
+gAreas.innerHTML=ARS.map(a=>{const ps=D.items.filter(it=>it.ar===a&&it.k==='rent').map(it=>it.p);if(!ps.length)return '';const x=ps.reduce((t,p)=>t+p[0],0)/ps.length,y=Math.min(...ps.map(p=>p[1]))-60;return `<text x="${x}" y="${y}" text-anchor="middle" font-size="46" font-weight="800" fill="var(--ink)" opacity=".55" paint-order="stroke" stroke="var(--land)" stroke-width="8">${esc(NAMES[a])}</text>`}).join('');
+svg.appendChild(gAreas);
 // controls
 $('beds').insertAdjacentHTML('beforeend',[['any','Any'],['0','Studio'],['1','1'],['2','2'],['3','3+']].map(([v,t])=>`<button class="chip" data-b="${v}" aria-pressed="false">${t}</button>`).join(''));
 $('fits').insertAdjacentHTML('beforeend',Object.keys(FIT).map(f=>`<button class="chip" data-f="${esc(f)}" aria-pressed="false"><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</button>`).join(''));
-$('legend').innerHTML=Object.keys(FIT).map(f=>`<div><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</div>`).join('')+`<div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #c79100"></span>★ In this week's email</div><div><span class="dot" style="background:var(--muted)"></span>No gym <span class="dot" style="background:var(--muted);border-radius:2px;margin-left:8px"></span>Building has a gym</div><div><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#FCCC0A;border:1px solid #000;display:inline-block"></span>N/R/W</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#FF6319;border:1px solid #000;display:inline-block"></span>M/R</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#B933AD;border:1px solid #000;display:inline-block"></span>7</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#0039A6;border:1px solid #000;display:inline-block"></span>E/M</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#6CBE45;border:1px solid #000;display:inline-block"></span>G</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#00933C;border:1px solid #000;display:inline-block"></span>4/5/6</span></div>`;
+$('legend').innerHTML=Object.keys(FIT).map(f=>`<div><span class="dot" style="background:${FIT[f]}"></span>${esc(f)}</div>`).join('')+`<div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #c79100"></span>★ In this week's email</div><div><span class="dot" style="background:#fff;box-shadow:0 0 0 2px #d0345a"></span>♥ Saved by you</div><div><span class="dot" style="background:var(--muted)"></span>No gym <span class="dot" style="background:var(--muted);border-radius:2px;margin-left:8px"></span>Building has a gym</div><div><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#FCCC0A;border:1px solid #000;display:inline-block"></span>N/R/W</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#FF6319;border:1px solid #000;display:inline-block"></span>M/R</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#B933AD;border:1px solid #000;display:inline-block"></span>7</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#0039A6;border:1px solid #000;display:inline-block"></span>E/M</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#6CBE45;border:1px solid #000;display:inline-block"></span>G</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:18px;height:5px;background:#00933C;border:1px solid #000;display:inline-block"></span>4/5/6</span></div>`;
 const isSmall=it=>/^Small landlord/.test(it.ll||'');
 function bedsOk(it){if(S.beds==='any')return true;const b=it.b??-1;return S.beds==='3'?b>=3:b===+S.beds}
-function shown(){return D.items.filter(it=>(it.ar||'astoria')===S.ar&&it.k===S.mode&&S.fits.has(it.fit)&&bedsOk(it)&&(S.gym==='any'||(S.gym==='yes'?it.gym==='Yes':it.gym!=='Yes'))&&(!S.small||isSmall(it))&&(!S.park||it.hasPark)&&(!S.pick||it.pick)&&it.mo<=S.max).sort((a,b)=>a.mo-b.mo)}
-const DEF={ar:'astoria',mode:'rent',beds:'any',fits:["Meets all","Confirm detail","Borderline walk"],gym:'any',small:false,park:false,pick:false,ring:true,max:12000};
+function shown(){const ar=new Set(S.ars);return D.items.filter(it=>{if(!ar.has(it.ar||'astoria')||it.k!==S.mode)return false;const st=stOf(it);
+ if(S.view==='fav')return !!st.fav&&!st.arch;if(S.view==='arch')return !!st.arch;if(st.arch)return false;
+ return S.fits.has(it.fit)&&bedsOk(it)&&(S.gym==='any'||(S.gym==='yes'?it.gym==='Yes':it.gym!=='Yes'))&&(!S.small||isSmall(it))&&(!S.park||it.hasPark)&&(!S.pick||it.pick)&&it.mo<=S.max}).sort((a,b)=>a.mo-b.mo)}
+const DEF={mode:'rent',beds:'any',fits:["Meets all","Confirm detail","Borderline walk"],gym:'any',small:false,park:false,pick:false,ring:true,max:12000};
 function activeF(){const a=[];if(S.beds!=='any')a.push('Beds: '+(S.beds==='0'?'Studio':S.beds==='3'?'3+':S.beds));if(!S.fits.size)a.push('no fit types selected');else if(S.fits.size<4)a.push('Fit: '+[...S.fits].join(' / '));if(S.gym!=='any')a.push(S.gym==='yes'?'Has gym':'No gym');if(S.small)a.push('Small landlord');if(S.park)a.push('Parking offered');if(S.pick)a.push('Email picks');if(S.max<12000)a.push('Max '+money(S.max)+'/mo');return a}
-function resetF(){Object.assign(S,DEF,{ar:S.ar,mode:S.mode,fits:new Set(DEF.fits),sel:null});render()}
+function resetF(){Object.assign(S,DEF,{ars:S.ars,view:S.view,who:S.who,mode:S.mode,fits:new Set(DEF.fits),sel:null});render()}
 function delta(it){const d=it.mo-BASE;return (d>=0?'+':'−')+money(Math.abs(d))}
 function bedTxt(it){return (it.b===0?'Studio':it.b+' bed')+(it.ba?' · '+it.ba+' bath':'')}
+function areaTitle(){if(S.ars.length===1)return AREA[S.ars[0]].t;if(S.ars.length===ARS.length)return 'NYC home map';return 'Home map: '+S.ars.map(a=>NAMES[a]).join(' + ')}
+let lastList=[];
+function drawPins(){pk=pinK();const k=pk;gPins.innerHTML=lastList.slice().reverse().map(it=>{const sel=S.sel===it;const st=stOf(it);const r=(sel?11:(it.pick?8.5:7))*k,sw=(sel?3.5:2)*k,c=FC[it.fit]||'#999',i=D.items.indexOf(it);return `${it.pick?`<circle cx="${it.p[0]}" cy="${it.p[1]}" r="${r+4*k}" fill="none" stroke="#c79100" stroke-width="${3*k}"/>`:''}${st.fav?`<circle cx="${it.p[0]}" cy="${it.p[1]}" r="${r+(it.pick?8:4)*k}" fill="none" stroke="#d0345a" stroke-width="${3*k}"/>`:''}${it.gym==='Yes'?`<rect class="pin" data-i="${i}" x="${it.p[0]-r*.9}" y="${it.p[1]-r*.9}" width="${r*1.8}" height="${r*1.8}" rx="${2*k}" fill="${c}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sw}" style="cursor:pointer"/>`:`<circle class="pin" data-i="${i}" cx="${it.p[0]}" cy="${it.p[1]}" r="${r}" fill="${c}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sw}" style="cursor:pointer"/>`}`}).join('');
+ gAreas.style.display=S.ars.length>1?'':'none'}
+function acts(it){const st=stOf(it);return `<span class="acts"><button class="hb" data-act="fav" aria-pressed="${!!st.fav}">${st.fav?'♥ Saved':'♡ Save'}</button><button class="hb ar" data-act="arch" aria-pressed="${!!st.arch}">${st.arch?'Unarchive':'Archive'}</button></span>`}
 function render(){
  $('mRent').setAttribute('aria-pressed',S.mode==='rent');$('mBuy').setAttribute('aria-pressed',S.mode==='buy');
  document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===S.beds));
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',S.fits.has(b.dataset.f)));
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
  [['tSmall','small'],['tPark','park'],['tPick','pick'],['tRing','ring']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',S[k]));
  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.gym));
- $('tPick').style.display=S.mode==='rent'&&S.ar==='astoria'?'':'none';
- document.querySelectorAll('[data-ar]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ar===S.ar));
- {const t=document.querySelector(`.tabs [data-ar="${S.ar}"]`);if(t){const n=t.parentElement;const l=t.offsetLeft-n.offsetLeft-16;if(l<n.scrollLeft||l+t.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=l}}
- $('title').textContent=AREA[S.ar].t;document.title=AREA[S.ar].t;
- $('anote').textContent=AREA[S.ar].n;$('anote').style.display=AREA[S.ar].n?'block':'none';
- $('mBuy').disabled=S.ar!=='astoria';$('mBuy').title=S.ar!=='astoria'?'Homes for sale are only scanned in Astoria so far':'';$('mBuy').style.opacity=S.ar!=='astoria'?.4:1;
+ const hasA=S.ars.includes('astoria');
+ $('tPick').style.display=S.mode==='rent'&&hasA?'':'none';
+ const all=S.ars.length===ARS.length;
+ document.querySelectorAll('.tabs [data-ar]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ar==='all'?all:(!all&&S.ars.includes(b.dataset.ar))));
+ $('title').textContent=areaTitle();document.title=areaTitle();
+ const one=S.ars.length===1?AREA[S.ars[0]].n:'';$('anote').textContent=one;$('anote').style.display=one?'block':'none';
+ $('mBuy').disabled=!hasA;$('mBuy').title=!hasA?'Homes for sale are only scanned in Astoria so far':'';$('mBuy').style.opacity=!hasA?.4:1;
  $('max').value=S.max;$('maxv').textContent=S.max>=12000?'Any':money(S.max);
  $('rings').style.display=S.ring?'':'none';
- const list=shown();
- $('count').textContent=`${list.length} ${S.mode==='rent'?'rentals':'homes for sale'} shown`;
+ const list=shown();lastList=list;
+ const nf=D.items.filter(it=>S.ars.includes(it.ar)&&it.k===S.mode&&stOf(it).fav&&!stOf(it).arch).length,na=D.items.filter(it=>S.ars.includes(it.ar)&&it.k===S.mode&&stOf(it).arch).length;
+ const noun=S.mode==='rent'?'rentals':'homes for sale';
+ $('count').textContent=S.view==='fav'?`${list.length} saved ${noun}`:S.view==='arch'?`${list.length} archived ${noun}`:`${list.length} ${noun} shown`+(nf||na?` · ${nf} saved · ${na} archived`:'');
  $('sortnote').textContent='Cheapest monthly first';
- gPins.innerHTML=list.slice().reverse().map(it=>{const sel=S.sel===it;const r=sel?11:(it.pick?8.5:7);return `${it.pick?`<circle cx="${it.p[0]}" cy="${it.p[1]}" r="${r+4}" fill="none" stroke="#c79100" stroke-width="3"/>`:''}${it.gym==='Yes'?`<rect class="pin" data-i="${D.items.indexOf(it)}" x="${it.p[0]-r*.9}" y="${it.p[1]-r*.9}" width="${r*1.8}" height="${r*1.8}" rx="2" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`:`<circle class="pin" data-i="${D.items.indexOf(it)}" cx="${it.p[0]}" cy="${it.p[1]}" r="${r}" fill="${FIT[it.fit]}" stroke="${sel?'var(--pick)':'#fff'}" stroke-width="${sel?3.5:2}" style="cursor:pointer"/>`}`}).join('');
- $('list').innerHTML=list.length?list.map(it=>`<button class="card${S.sel===it?' sel':''}" data-i="${D.items.indexOf(it)}"><span class="dot" style="background:${FIT[it.fit]}"></span><span class="addr">${esc(it.a)}${it.pick?'<span class="star">★</span>':''}</span><span class="amt">${money(it.mo)}<small>${S.mode==='rent'?'/mo':'est./mo'}</small></span><span class="meta">${esc(bedTxt(it))} · ${esc(it.mi)} mi to ${esc(it.stop)} · ${it.gym==='Yes'?'<b>Has gym</b>':it.gym==='No'?'No gym':'Gym not listed'} · ${esc((it.ll||'').replace(/ \(.*/,''))} · ${delta(it)}/mo vs. Bloomfield</span></button>`).join(''):`<div class="empty"><b>No listings match these filters.</b><br>Filters on now: ${esc(activeF().join(', ')||'none')}.<br><button class="chip" id="reset2" style="margin-top:10px">Reset all filters</button></div>`;
- {const a=activeF().filter(x=>!/^Fit: Meets all \/ Confirm detail \/ Borderline walk$/.test(x));$('flbl').textContent=a.length?`Filters (${a.length})`:'Filters';$('fsum').textContent=a.length?a.join(' · '):'Showing everything that fits';}
+ drawPins();
+ const multi=S.ars.length>1;
+ const empty=S.view==='fav'?`<div class="empty"><b>Nothing saved here yet.</b><br>Tap ♡ Save on a listing to add it to your shared list.</div>`:S.view==='arch'?`<div class="empty"><b>Nothing archived here.</b><br>Archive hides a listing from the main list without deleting it.</div>`:`<div class="empty"><b>No listings match these filters.</b><br>Filters on now: ${esc(activeF().join(', ')||'none')}.<br><button class="chip" id="reset2" style="margin-top:10px">Reset all filters</button></div>`;
+ $('list').innerHTML=list.length?list.map(it=>{const st=stOf(it);return `<div class="card${S.sel===it?' sel':''}${st.arch?' isarch':''}" role="button" tabindex="0" data-i="${D.items.indexOf(it)}"><span class="dot" style="background:${FC[it.fit]}"></span><span class="addr">${esc(it.a)}${it.pick?'<span class="star">★</span>':''}${st.fav?'<span class="heart" aria-label="Saved">♥</span>':''}</span><span class="amt">${money(it.mo)}<small>${S.mode==='rent'?'/mo':'est./mo'}</small></span><span class="meta">${multi?'<b>'+esc(NAMES[it.ar])+'</b> · ':''}${it.fit==='Off market'?'<b>Off market</b> · ':''}${esc(bedTxt(it))} · ${esc(it.mi)} mi to ${esc(it.stop)} · ${it.gym==='Yes'?'<b>Has gym</b>':it.gym==='No'?'No gym':'Gym not listed'} · ${esc((it.ll||'').replace(/ \(.*/,''))} · ${delta(it)}/mo vs. Bloomfield</span>${st.note?`<span class="mynote">📝 ${esc(st.note)}${st.by?' — '+esc(st.by):''}</span>`:''}${acts(it)}</div>`}).join(''):empty;
+ {const a=activeF().filter(x=>!/^Fit: Meets all \/ Confirm detail \/ Borderline walk$/.test(x));$('flbl').textContent=a.length?`Filters (${a.length})`:'Filters';$('fsum').textContent=S.view!=='active'?'Filters are off in this view':a.length?a.join(' · '):'Showing everything that fits';}
  const r2=$('reset2');if(r2)r2.onclick=resetF;
+ setSync(syncMsg);
  renderDetail();save();
 }
 function renderDetail(){const it=S.sel,el=$('detail');if(!it||!shown().includes(it)){el.classList.remove('on');el.innerHTML='';return}
  el.classList.add('on');
  const rows=it.k==='rent'?[
-  ['Rent',money(it.price)+(it.free?` · ${it.free} mo free on ${it.lease}-mo lease → ${money(it.ne)} net`:'')],['Monthly',money(it.mo)+(it.parkTBD?' + parking (price not listed)':'')],['Per year',money(it.mo*12)],['vs. Bloomfield',delta(it)+'/mo · '+delta({mo:BASE+(it.mo-BASE)*12}).replace(/^/,'')+'/yr'],
+  ['Area',NAMES[it.ar]],['Rent',money(it.price)+(it.free?` · ${it.free} mo free on ${it.lease}-mo lease → ${money(it.ne)} net`:'')],['Monthly',money(it.mo)+(it.parkTBD?' + parking (price not listed)':'')],['Per year',money(it.mo*12)],['vs. Bloomfield',''],
   ['Move-in',it.mv||'Not listed'],['Subway',`${it.mi} mi to ${it.stop}`],['Parking',it.park],['Gym',it.gym],['Landlord',it.ll],['Size',it.sf?it.sf+' sq ft':'Not listed'],['Note',it.note||'—']]
  :[['Asking',money(it.price)],['Est. monthly',money(it.mo)+(it.chargesTBD?' (P&I + insurance; charges not listed)':'')],['Mortgage P&I',it.pi?money(it.pi):'None: cash-only sale, so this is charges plus insurance'],['vs. Bloomfield',delta(it)+'/mo'],['Ownership',it.own],['Laundry',it.laun],['Cooling',it.cool],['Subway',`${it.mi} mi to ${it.stop}`],['Parking',it.park],['Gym',it.gym],['Size',it.sf?it.sf+' sq ft':'Not listed'],['Note',it.note||'—']];
  const yr=(it.mo-BASE)*12;rows.forEach(r=>{if(r[0]==='vs. Bloomfield'&&it.k==='rent')r[1]=delta(it)+'/mo · '+(yr>=0?'+':'−')+money(Math.abs(yr))+'/yr'});
- el.innerHTML=`<button class="x" id="close" aria-label="Close">×</button><div style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700"><span class="dot" style="background:${FIT[it.fit]}"></span>${esc(it.fit)}${it.pick?' · ★ in this week\'s email':''}</div><h2>${esc(it.a)}</h2><div style="color:var(--muted)">${esc(bedTxt(it))}</div><div class="big">${money(it.mo)}<span style="font-size:14px;font-weight:500;color:var(--muted)">${it.k==='rent'?'/mo':' est./mo'}</span></div><dl class="kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a class="go" href="${esc(it.url)}" target="_blank" rel="noopener">View listing and photos →</a>`;
+ const st=stOf(it);
+ el.innerHTML=`<button class="x" id="close" aria-label="Close">×</button><div style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700"><span class="dot" style="background:${FC[it.fit]}"></span>${esc(it.fit)}${it.pick?' · ★ in this week\'s email':''}</div><h2>${esc(it.a)}</h2><div style="color:var(--muted)">${esc(bedTxt(it))}</div><div class="big">${money(it.mo)}<span style="font-size:14px;font-weight:500;color:var(--muted)">${it.k==='rent'?'/mo':' est./mo'}</span></div><dl class="kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a class="go" href="${esc(it.url)}" target="_blank" rel="noopener">View listing and photos →</a>
+ <div class="ours"><div class="row" style="margin-top:0"><button class="hb" id="dFav" aria-pressed="${!!st.fav}">${st.fav?'♥ Saved':'♡ Save'}</button><button class="hb ar" id="dArch" aria-pressed="${!!st.arch}">${st.arch?'Unarchive':'Archive'}</button><span class="by">Saving as</span><span class="seg" role="group" aria-label="Who is saving"><button data-who="Josh" aria-pressed="${S.who==='Josh'}">Josh</button><button data-who="Verinda" aria-pressed="${S.who==='Verinda'}">Verinda</button></span></div>
+ <label for="dNote" style="display:block;font-weight:700;font-size:13.5px;margin-top:12px">Our notes</label><textarea id="dNote" placeholder="e.g. Viewing Sat 11am, ask about parking">${esc(st.note||'')}</textarea><div class="row"><button class="hb" id="dSave">Save note</button><span class="by">${st.by?'Last change by '+esc(st.by):''}</span></div></div>`;
  $('close').onclick=()=>{S.sel=null;render()};
+ $('dFav').onclick=()=>setST(it,{fav:!st.fav});$('dArch').onclick=()=>setST(it,{arch:!st.arch});
+ $('dSave').onclick=()=>setST(it,{note:$('dNote').value.trim()});
+ el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{S.who=b.dataset.who;save();renderDetail()});
 }
 function select(i,center){S.sel=D.items[i];render();if(center&&(window.innerWidth<=860)){const d=$('detail');requestAnimationFrame(()=>{const r=d.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.4)window.scrollBy({top:r.top,behavior:'smooth'})})}if(center){const p=S.sel.p;V.x=p[0]-V.w/2;V.y=p[1]-V.h/2;setV()}
  const c=document.querySelector(`.card[data-i="${i}"]`);if(c&&!center)c.scrollIntoView({block:'nearest'})}
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;S.ar=b.dataset.ar;S.sel=null;if(S.ar!=='astoria'){S.mode='rent';S.pick=false}V0=VIEWS[S.ar];V={...V0};setV();render()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;const a=b.dataset.ar;const all=S.ars.length===ARS.length;
+ if(a==='all')S.ars=ARS.slice();else if(all)S.ars=[a];else if(S.ars.includes(a)){S.ars=S.ars.filter(x=>x!==a);if(!S.ars.length)S.ars=ARS.slice()}else S.ars=ARS.filter(x=>x===a||S.ars.includes(x));
+ S.sel=null;if(!S.ars.includes('astoria')){S.mode='rent';S.pick=false}V0=viewFor(S.ars);V={...V0};setV();render()};
+$('vseg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.view=b.dataset.v;S.sel=null;render()}};
 $('mRent').onclick=()=>{S.mode='rent';S.sel=null;render()};$('mBuy').onclick=()=>{S.mode='buy';S.sel=null;S.pick=false;render()};
 $('beds').onclick=e=>{const b=e.target.closest('[data-b]');if(b){S.beds=b.dataset.b;render()}};
 $('fits').onclick=e=>{const b=e.target.closest('[data-f]');if(b){const f=b.dataset.f;S.fits.has(f)?S.fits.delete(f):S.fits.add(f);render()}};
@@ -229,10 +293,12 @@ $('fits').onclick=e=>{const b=e.target.closest('[data-f]');if(b){const f=b.datas
 $('reset').onclick=resetF;
 $('gymseg').onclick=e=>{const b=e.target.closest('[data-g]');if(b){S.gym=b.dataset.g;render()}};
 $('max').oninput=e=>{S.max=+e.target.value;render()};
-$('list').onclick=e=>{const c=e.target.closest('.card');if(c)select(+c.dataset.i,true)};
+$('list').onclick=e=>{const c=e.target.closest('.card');if(!c)return;const it=D.items[+c.dataset.i];const act=e.target.closest('[data-act]');
+ if(act){e.stopPropagation();const st=stOf(it);if(act.dataset.act==='fav')setST(it,{fav:!st.fav});else setST(it,{arch:!st.arch});return}select(+c.dataset.i,true)};
+$('list').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();select(+e.target.dataset.i,true)}};
 // pan / zoom
 const pt=(cx,cy)=>{const r=svg.getBoundingClientRect();const s=Math.max(V.w/r.width,V.h/r.height);const ox=(r.width*s-V.w)/2,oy=(r.height*s-V.h)/2;return [V.x-ox+(cx-r.left)*s,V.y-oy+(cy-r.top)*s,s]};
-function zoom(f,cx,cy){const r=svg.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}const [mx,my]=pt(cx,cy);const nw=Math.min(2400,Math.max(140,V.w*f));const k=nw/V.w;V.x=mx-(mx-V.x)*k;V.y=my-(my-V.y)*k;V.w=nw;V.h=V.h*k;setV()}
+function zoom(f,cx,cy){const r=svg.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}const [mx,my]=pt(cx,cy);const nw=Math.min(3400,Math.max(140,V.w*f));const k=nw/V.w;V.x=mx-(mx-V.x)*k;V.y=my-(my-V.y)*k;V.w=nw;V.h=V.h*k;setV()}
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
 const P=new Map();let moved=0,last=null,pinch=null;
 svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];svg.classList.add('drag');if(P.size===2){const [a,b]=[...P.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
@@ -252,11 +318,11 @@ let fOpen=null;try{fOpen=JSON.parse(localStorage.getItem('astoriaFilt')||'null')
 if(fOpen===null)fOpen=window.innerWidth>860;
 function setF(){document.querySelector('.bar').classList.toggle('closed',!fOpen);$('ftog').setAttribute('aria-expanded',fOpen);try{localStorage.setItem('astoriaFilt',JSON.stringify(fOpen))}catch(e){}}
 $('ftog').onclick=()=>{fOpen=!fOpen;setF()};setF();
-V0=VIEWS[S.ar]||VIEWS.astoria;V={...V0};
+V0=viewFor(S.ars);V={...V0};
 let mapOn=true;try{const m=JSON.parse(localStorage.getItem('astoriaMapOn')||'null');if(m!==null)mapOn=m}catch(e){}
 function setMap(){$('main').classList.toggle('nomap',!mapOn);$('tMap').setAttribute('aria-pressed',!mapOn);$('tMapL').textContent=mapOn?'Hide map':'Show map';try{localStorage.setItem('astoriaMapOn',JSON.stringify(mapOn))}catch(e){}}
 $('tMap').onclick=()=>{mapOn=!mapOn;setMap();if(mapOn){setV()}};setMap();
-setV();render();
+setV();render();pullST();setInterval(()=>{if(!document.hidden)pullST()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullST()});
 }
 </script>
 </body></html>
