@@ -155,7 +155,7 @@ const FIT={"Meets all":"var(--ok)","Confirm detail":"var(--chk)","Borderline wal
 const FC={...FIT,"Off market":"#b9bcc2"};
 const ARS=['astoria','mid','gp','ues','sun','jh'];
 const NAMES={astoria:'Astoria',mid:'Midtown East',gp:'Greenpoint',ues:'Upper East Side',sun:'Sunnyside',jh:'Jackson Heights'};
-const SHEET=''.startsWith('__')?'':'';
+const SHEET='https://script.google.com/a/macros/fwdslash.org/s/AKfycbyn0TJ-SCKGCMzkY5cJZ4oPPmwlCRWoxDVo5npqu2uhlTIgQdMJGMp9FUotzcmBbg0P/exec'.startsWith('__')?'':'https://script.google.com/a/macros/fwdslash.org/s/AKfycbyn0TJ-SCKGCMzkY5cJZ4oPPmwlCRWoxDVo5npqu2uhlTIgQdMJGMp9FUotzcmBbg0P/exec';
 const S={ars:ARS.slice(),view:'active',who:'',mode:'rent',beds:'any',fits:new Set(["Meets all","Confirm detail","Borderline walk"]),gym:'any',small:false,park:false,pick:false,ring:true,max:12000,sel:null};
 try{const s=JSON.parse(localStorage.getItem('astoriaMap4')||'null');if(s){Object.assign(S,s,{fits:new Set(s.fits||[]),sel:null})}}catch(e){}
 S.ars=(S.ars||[]).filter(a=>ARS.includes(a));if(!S.ars.length)S.ars=ARS.slice();if(!['active','fav','arch'].includes(S.view))S.view='active';
