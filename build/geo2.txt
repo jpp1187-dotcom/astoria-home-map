@@ -53,3 +53,5 @@
 123 Guernsey Street|40.7255|-73.9530
 220 Franklin Street|40.7330|-73.9578
 1113 York Avenue|40.7612|-73.9593
+400 East 54th Street|40.7553|-73.9645
+245 East 80th Street|40.7748|-73.9548
