@@ -55,3 +55,5 @@
 1113 York Avenue|40.7612|-73.9593
 400 East 54th Street|40.7553|-73.9645
 245 East 80th Street|40.7748|-73.9548
+65 Dupont Street|40.73584|-73.95778
+21 India Street|40.7319|-73.9595
