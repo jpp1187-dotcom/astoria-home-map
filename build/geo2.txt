@@ -57,3 +57,6 @@
 245 East 80th Street|40.7748|-73.9548
 65 Dupont Street|40.73584|-73.95778
 21 India Street|40.7319|-73.9595
+211 East 51st Street|40.7557|-73.97
+408 East 92nd Street|40.7806|-73.9449
+420 East 61st Street|40.7604|-73.959
