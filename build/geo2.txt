@@ -60,3 +60,24 @@
 211 East 51st Street|40.7557|-73.97
 408 East 92nd Street|40.7806|-73.9449
 420 East 61st Street|40.7604|-73.959
+235 East 40th Street|40.7488|-73.9743
+136 East 55th Street|40.7588|-73.9681
+330 East 30th Street|40.7423|-73.9778
+250 East 49th Street|40.7545|-73.9693
+330 East 38th Street|40.7470|-73.9727
+250 East 25th Street|40.7399|-73.9810
+323 East 53rd Street|40.7564|-73.9664
+325 Lexington Avenue|40.7500|-73.9781
+126 East 37th Street|40.74825|-73.97875
+320 Eckford Street|40.7293002|-73.9518257
+880 Manhattan Avenue|40.7296333|-73.9539318
+229 Calyer Street|40.7288398|-73.9513227
+116 India Street|40.7321809|-73.9555126
+148 Norman Avenue|40.7264041|-73.9486181
+183 McGuinness Boulevard|40.7284848|-73.9505367
+29 Huron Street|40.7326459|-73.9593960
+16 Dupont Street|40.7354345|-73.9593016
+200 East 94th Street|40.7835|-73.9499
+333 East 83rd Street|40.7757|-73.9522
+515 East 72nd Street|40.7669|-73.9530
+501 East 87th Street|40.7767|-73.9463
