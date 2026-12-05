@@ -81,3 +81,6 @@
 333 East 83rd Street|40.7757|-73.9522
 515 East 72nd Street|40.7669|-73.9530
 501 East 87th Street|40.7767|-73.9463
+75 Dupont Street|40.73575|-73.9572
+107 Greenpoint Avenue|40.7298|-73.956
+45-07 45th Street|40.742817|-73.91939
