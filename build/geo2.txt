@@ -84,3 +84,7 @@
 75 Dupont Street|40.73575|-73.9572
 107 Greenpoint Avenue|40.7298|-73.956
 45-07 45th Street|40.742817|-73.91939
+354 East 91st Street|40.7802|-73.9466
+333 East 91st Street|40.7807|-73.947
+1220 Lexington Avenue|40.777|-73.9575
+115 Greenpoint Avenue|40.7299|-73.9557

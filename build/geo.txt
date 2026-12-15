@@ -64,3 +64,5 @@
 35-40 30th Street|40.757|-73.93|S
 28-18 Astoria Boulevard|40.7718|-73.9203|S
 26-01 4th Street|40.7768|-73.934|S
+23-03 31st Avenue|40.7661|-73.9279|H
+27-02 Crescent Street|40.7713|-73.9234|H
