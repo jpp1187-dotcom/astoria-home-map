@@ -88,3 +88,6 @@
 333 East 91st Street|40.7807|-73.947
 1220 Lexington Avenue|40.777|-73.9575
 115 Greenpoint Avenue|40.7299|-73.9557
+171 East 84th Street|40.7784|-73.9552
+217 East 96th Street|40.7848|-73.9483
+47-35 41st Street|40.7412|-73.9238
