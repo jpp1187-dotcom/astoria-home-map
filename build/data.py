@@ -102,6 +102,7 @@ R=[
 ('Confirm detail', '31-20 Ditmars Blvd #2R', 2, 1, 'Not listed', 'Not listed', 3500, 0, 0, 'Astoria–Ditmars (N/W)', 0.05, 'Not listed', None, 'New Dec 18 (Zillow, in-unit W/D filter); dishwasher and cooling not confirmed; map spot estimated', 'https://www.zillow.com/homedetails/31-20-Ditmars-Blvd-2R-Astoria-NY-11105/2077920563_zpid/', '', None),
 ('Confirm detail', '30-54 44th St #2L', 3, 2, 'Not listed', 'Not listed', 4800, 0, 0, '46 St (M/R)', 0.31, 'Not listed', None, 'New Dec 18 (Zillow, in-unit W/D filter); dishwasher and cooling not confirmed; 0.31 mi is a borderline walk; map spot estimated', 'https://www.zillow.com/homedetails/30-54-44th-St-2L-Astoria-NY-11103/2072831372_zpid/', '', None),
 ('Confirm detail', '31-18 30th St #2C', 1, 1, 'Not listed', 'Not listed', 3795, 0, 0, 'Broadway (N/W)', 0.12, 'Not listed', None, 'New Dec 18 (Zillow, in-unit W/D filter); dishwasher and cooling not confirmed; map spot estimated', 'https://www.zillow.com/homedetails/31-18-30th-St-2C-Astoria-NY-11106/442293364_zpid/', '', None),
+('Confirm detail', '32-50 46th St #1A', 1, 1, 'Not listed', 'Not listed', 2700, 0, 0, '46 St (M/R)', 0.1, 'Street', None, 'New Dec 20 (Apartments.com); renovated, in-unit stacked W/D, dishwasher, private backyard; water included; has A/C but the type is not stated; map spot estimated', 'https://www.apartments.com/32-50-50-46th-st-queens-ny-unit-1a/930vn84/', 'Now', 0),
 ]
 items=[]
 for r in R:
