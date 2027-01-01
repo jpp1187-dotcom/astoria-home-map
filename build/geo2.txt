@@ -94,3 +94,4 @@
 420 East 54th Street|40.7549|-73.9635
 1377 Lexington Avenue|40.7824|-73.9536
 1133 Manhattan Avenue|40.7378|-73.9566
+246 East 58th Street|40.7604|-73.9650
