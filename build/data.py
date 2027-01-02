@@ -129,6 +129,7 @@ R=[
 ('Too far', '14-20 30th Ave #2B', 3, 1, 'Not listed', 'Not listed', 4300, 0, 0, '30 Av (N/W)', 0.6, 'Not listed', None, 'New Jan 1 (Zillow, in-unit W/D filter); dishwasher and cooling not stated, so confirm; map spot estimated', 'https://www.zillow.com/homedetails/14-20-30th-Ave-2B-Astoria-NY-11102/467292022_zpid/', '', None),
 ('Too far', '14-24 Astoria Blvd #3', 3, 2, 'Not listed', 'Not listed', 4200, 0, 0, 'Astoria Blvd (N/W)', 0.64, 'Not listed', 1026, 'New Jan 1 (Zillow, in-unit W/D filter); dishwasher and cooling not stated, so confirm; map spot estimated', 'https://www.zillow.com/homedetails/1424-Astoria-Blvd-APT-3-Astoria-NY-11102/2099121721_zpid/', '', None),
 ('Too far', '11-32 30th Rd #PH', 2, 2, 'Not listed', 'Not listed', 4400, 0, 0, '30 Av (N/W)', 0.8, 'Not listed', 1100, 'New Jan 1 (Zillow, in-unit W/D filter); dishwasher and cooling not stated, so confirm; map spot estimated', 'https://www.zillow.com/homedetails/11-32-30th-Rd-PENTHOUSE-Astoria-NY-11102/446401704_zpid/', '', None),
+('Confirm detail', '28-19 36th St #1', 3, 2, 'No', 'Not listed (Keller Williams listing)', 5500, 0, 0, '30 Av (N/W)', 0.28, 'Not listed', 2292, 'New Jan 2 (RentHop); duplex with finished lower level; dishwasher and stacked in-unit W/D; cooling unclear (lists central air, but the description says each room has its own A/C unit), so confirm; map spot estimated', 'https://www.renthop.com/listings/28-19-36th-street/1/76601462', 'Now', None),
 ]
 items=[]
 for r in R:
